@@ -23,6 +23,38 @@ public class KbHub {
   private final Client[] tab = new Client[2];
   private final List<Client> phones = new CopyOnWriteArrayList<>();
 
+
+  private byte[] leanCache, leanGz;
+
+  private static int indexOf(byte[] a, byte[] p, int from) {
+    outer:
+    for (int i = from; i <= a.length - p.length; i++) {
+      for (int j = 0; j < p.length; j++) if (a[i + j] != p[j]) continue outer;
+      return i;
+    }
+    return -1;
+  }
+
+  private static byte[] makeLean(byte[] h) {
+    byte[] k = "id=\"padData\">".getBytes(StandardCharsets.ISO_8859_1);
+    int i = indexOf(h, k, 0);
+    if (i < 0) return h;
+    i += k.length;
+    int e = indexOf(h, "</script>".getBytes(StandardCharsets.ISO_8859_1), i);
+    if (e < 0) return h;
+    byte[] r = new byte[h.length - (e - i) + 2];
+    System.arraycopy(h, 0, r, 0, i);
+    r[i] = '{'; r[i + 1] = '}';
+    System.arraycopy(h, e, r, i + 2, h.length - e);
+    return r;
+  }
+
+  private static byte[] gzip(byte[] d) throws IOException {
+    java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+    try (java.util.zip.GZIPOutputStream g = new java.util.zip.GZIPOutputStream(bo)) { g.write(d); }
+    return bo.toByteArray();
+  }
+
   public KbHub(Html h) { html = h; }
 
   public synchronized int start(int port) throws IOException {
@@ -103,12 +135,19 @@ public class KbHub {
         return;
       }
       if (path.equals("/") || path.equals("/index.html")) {
+        boolean lean = q.contains("p=1");
+        boolean gz = h.getOrDefault("accept-encoding", "").contains("gzip");
         byte[] body;
         synchronized (this) {
           if (htmlCache == null) htmlCache = html.get();
-          body = htmlCache;
+          if (lean) {
+            if (leanCache == null) leanCache = makeLean(htmlCache);
+            body = leanCache;
+            if (gz) { if (leanGz == null) leanGz = gzip(leanCache); body = leanGz; }
+          } else body = htmlCache;
         }
         String head = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: " + body.length
+            + (lean && gz ? "\r\nContent-Encoding: gzip" : "")
             + "\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n";
         out.write(head.getBytes(StandardCharsets.ISO_8859_1));
         out.write(body);
