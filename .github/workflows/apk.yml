@@ -32,6 +32,10 @@ jobs:
           cp overrides/MainActivity.java android/app/src/main/java/com/keybroth/live/MainActivity.java
           sed -i 's/<application/<application android:largeHeap="true"/' android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          cp overrides/styles.xml android/app/src/main/res/values/styles.xml
+          cp overrides/kb_colors.xml android/app/src/main/res/values/kb_colors.xml
+          cp overrides/kb_splash_empty.xml android/app/src/main/res/drawable/kb_splash_empty.xml
+          rm -f android/app/src/main/res/drawable*/splash.png
           npx capacitor-assets generate --android
           npx cap sync android
 
