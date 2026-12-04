@@ -508,14 +508,33 @@ body.phone{padding-left:0!important}
 /* HP: hanya volume */
 #phSong,#phSec,#phBar,#phBeats{display:none}
 #phTap{position:fixed;inset:0;z-index:5;border:0;border-radius:0;background:var(--bg,#0e0e10);color:var(--ink);font-size:20px;font-weight:600;padding:30px}
-.phVols{margin-top:0;flex:1;justify-content:center;gap:18px}
-.phVols label{grid-template-columns:1fr;gap:4px;font-size:17px}
+.phVols{margin-top:0;gap:10px}
+.phMix{flex:1;min-height:300px;display:flex;gap:6px}
+.phStrip{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--panel2,#1a1a1f);border-radius:12px;padding:8px 3px 10px;--c:#ff6a1a}
+.phStrip.off{opacity:.35;pointer-events:none}
+.phNm{font-size:11px;font-weight:600;color:var(--c);text-align:center;line-height:1.1;min-height:26px;display:flex;align-items:center;letter-spacing:.02em}
+.phPan{width:100%;display:flex;flex-direction:column;align-items:center;gap:0}
+.phPan input{width:100%;height:26px;accent-color:var(--c)}
+.phPan em{font-style:normal;font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums}
+.phStrip.mst .phPan{visibility:hidden}
+.phDb{font-size:12px;font-variant-numeric:tabular-nums}
+.phFd{flex:1;width:100%;position:relative;touch-action:none;min-height:140px}
+.phFd .rail{position:absolute;top:14px;bottom:14px;left:50%;width:6px;margin-left:-3px;border-radius:3px;background:#000;box-shadow:inset 0 0 0 1px #333}
+.phFd .fill{position:absolute;bottom:14px;left:50%;width:6px;margin-left:-3px;border-radius:3px;background:var(--c);opacity:.85;height:calc((1 - var(--q,0)) * (100% - 28px))}
+.phFd .cap{position:absolute;left:6%;right:6%;height:30px;margin-top:-15px;border-radius:7px;background:linear-gradient(#e6e6e6,#9a9a9a);box-shadow:0 2px 6px #000a;top:calc(14px + var(--q,0) * (100% - 28px))}
+.phFd .cap::after{content:"";position:absolute;left:10%;right:10%;top:50%;height:2px;margin-top:-1px;background:var(--c)}
+.phM{min-height:34px;width:100%;padding:0;font-size:13px}.phM.on{background:#d23b3b;color:#fff}
+.phStrip.mst .phM{visibility:hidden}
+.phVols label{grid-template-columns:1fr;gap:4px;font-size:15px}
 .phVols label em{position:absolute;right:0;top:3px;font-size:14px}
 .phVols label{position:relative}
 .phVols input[type=range]{height:40px}
 .phSub{display:flex;align-items:center;gap:8px;font-size:17px}.phSub b{font-weight:400;flex:1}.phSub button{min-height:44px;padding:0 16px;font-size:15px}.phSub button.on{background:var(--amber);color:#000}
-.phVols label.off{display:none}
+.phVols .off{display:none}
 #phoneView.cal .phVols label.off{display:grid}
+#phoneView.cal .phVols .phTest.off{display:flex;flex-direction:column;gap:6px}
+.phTest small{font-size:13px;color:var(--dim);font-weight:300}
+.phTest button.on{background:var(--amber);color:#000}
 </style>
 </head>
 <body class="tab-edit">
@@ -532,18 +551,14 @@ body.phone{padding-left:0!important}
   <audio id="phKeep" loop playsinline src="data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAPAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"></audio>
   <button id="phTap" hidden>Ketuk sekali untuk mengaktifkan suara</button>
   <video id="phNS" muted loop playsinline src="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAN0bW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAp50cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAABAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAQAAABAAAAAAIWbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAKABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABwW1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAYFzdGJsAAAAvXN0c2QAAAAAAAAAAQAAAK1hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAQABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAM2F2Y0MBZAAK/+EAGGdkAAqs2UQmwEQAAAMABAAAAwAoPEiWWAEABGjvvLD9+PgAAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAAGLAAABiwAAAAGHN0dHMAAAAAAAAAAQAAAAUAAAgAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAAA4Y3R0cwAAAAAAAAAFAAAAAQAAEAAAAAABAAAoAAAAAAEAABAAAAAAAQAAAAAAAAABAAAIAAAAABxzdHNjAAAAAAAAAAEAAAABAAAABQAAAAEAAAAoc3RzegAAAAAAAAAAAAAABQAAAuQAAAAOAAAADAAAAAwAAAAMAAAAFHN0Y28AAAAAAAAAAQAAA6QAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAADHm1kYXQAAAK3BgX//7PcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MSByZWY9MSBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgzOjB4MyBtZT1oZXggc3VibWU9MiBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0wIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MCA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0wIHRocmVhZHM9MiBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgc3RpdGNoYWJsZT0xIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0zIGJfcHlyYW1pZD0yIGJfYWRhcHQ9MSBiX2JpYXM9MCBkaXJlY3Q9MSB3ZWlnaHRiPTEgb3Blbl9nb3A9MCB3ZWlnaHRwPTEga2V5aW50PTI1MCBrZXlpbnRfbWluPTUgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAlZYiEABX/5P8F4P70O193s/77x35plUJ12Qa00/EQ8mLEiG0B5wAAAApBmiQYgl/+qZ00AAAACEGeQkIJ/wLHAAAACAGeYUQS/wTEAAAACAGeY0QS/wTF" style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none"></video>
-  <div class="phTop"><i id="phDot"></i><span id="phSt">Menunggu tab</span><button id="phCal">Kalibrasi</button><button id="phOut">Putuskan</button></div>
+  <div class="phTop"><i id="phDot"></i><span id="phSt">Menunggu tab</span><button id="phCal">Kalibrasi</button><button id="phFs">Layar penuh</button><button id="phOut">Putuskan</button></div>
   <div><div id="phSong">-</div><div id="phSec"></div></div>
   <div id="phBar">1<small>.1</small></div>
   <div id="phBeats"></div>
+  <div class="phMix" id="phMix"></div>
   <div class="phVols">
-    <label>Cue<input type="range" min="0" max="100" data-phv="cue"><em data-phe="cue"></em></label>
-    <label>Instrumen<input type="range" min="0" max="100" data-phv="seq"><em data-phe="seq"></em></label>
-    <label>Vocal Guide<input type="range" min="0" max="100" data-phv="vox"><em data-phe="vox"></em></label>
-    <label>Percussion<input type="range" min="0" max="100" data-phv="perc"><em data-phe="perc"></em></label>
-    <label>Metronom<input type="range" min="0" max="100" data-phv="click"><em data-phe="click"></em></label>
-    <label>Master<input type="range" min="0" max="100" data-phv="master"><em data-phe="master"></em></label>
     <div class="phSub"><b>Click</b><button data-phsub="1">1/4</button><button data-phsub="2">1/8</button><button data-phsub="4">1/16</button></div>
+    <div class="phTest off"><button id="phTest">Tes klik bareng</button><small>Tab dan HP bunyi klik bersamaan. Geser Offset HP sampai kedua klik terdengar satu.</small></div>
     <label class="off">Offset HP<input type="range" min="-200" max="200" step="1" id="phOffR"><em id="phOffE">0 ms</em></label>
     
   </div>
@@ -15597,13 +15612,29 @@ const chOpen=ch=>!!ch&&(ch.readyState==='open'||ch.readyState===1);
 const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
 async function chDrain(ch,lim){while(chOpen(ch)&&ch.bufferedAmount>lim)await sleepMs(6)}
 function syncSend(o){try{if(chOpen(SYNC.dc))SYNC.dc.send(JSON.stringify(o))}catch(e){}}
+function cpSample(){
+  try{
+    if(!ctx||ctx.state!=='running')return;
+    const o=ctx.getOutputTimestamp();
+    if(o&&o.performanceTime>0&&o.contextTime>0){
+      const a=SYNC.cpS||(SYNC.cpS=[]);a.push(o.performanceTime-o.contextTime*1000);if(a.length>16)a.shift();
+      const q=a.slice().sort((x,y)=>x-y);SYNC.cpOff=q[q.length>>1];
+    }
+  }catch(e){}
+}
+function cpStart(){
+  if(SYNC.cpT)return;
+  let n=0;SYNC.cpT=setInterval(()=>{cpSample();if(++n===16){clearInterval(SYNC.cpT);SYNC.cpT=setInterval(cpSample,250)}},60);
+}
 function ctxToPerf(t){
+  if(SYNC.cpOff!=null)return t*1000+SYNC.cpOff;
   const fb=performance.now()+(t-ctx.currentTime-(ctx.outputLatency||0))*1000;
   let o=null;try{o=ctx.getOutputTimestamp()}catch(e){}
   if(o&&o.performanceTime>0&&o.contextTime>0){const v=o.performanceTime+(t-o.contextTime)*1000;return v}
   return fb;
 }
 function perfToCtx(p){
+  if(SYNC.cpOff!=null)return (p-SYNC.cpOff)/1000;
   const fb=ctx.currentTime+(ctx.outputLatency||0)+(p-performance.now())/1000;
   let o=null;try{o=ctx.getOutputTimestamp()}catch(e){}
   if(o&&o.performanceTime>0&&o.contextTime>0){const v=o.contextTime+(p-o.performanceTime)/1000;return v}
@@ -15771,6 +15802,7 @@ async function syncMsg(d){
     else if(m.t==='bye'){SYNC.gone=SYNC.gone||{};if(m.pid)SYNC.gone[m.pid]=1}
     else if(m.t==='ping')syncSend({...(m.pid?{to:m.pid}:{}),t:'pong',c:m.c,s:performance.now()});
     else if(m.t==='need')syncSendFiles(m.ids||[],m.pid);
+    else if(m.t==='ctest')syncCalTest(!!m.on);
     else if(m.t==='loaded'){
       SYNC.phoneOk=true;syncLive();
       const to=m.pid?{to:m.pid}:{};
@@ -15782,9 +15814,9 @@ async function syncMsg(d){
   }
   if(m.t==='pong'){
     const now=performance.now(),rtt=now-m.c,off=m.s-(m.c+now)/2;SYNC.lastPong=now;
-    SYNC.samp.push({rtt,off});if(SYNC.samp.length>14)SYNC.samp.shift();
+    SYNC.samp.push({rtt,off});if(SYNC.samp.length>24)SYNC.samp.shift();
     const mn=SYNC.samp.reduce((a,x)=>Math.min(a,x.rtt),1e9);
-    const best=SYNC.samp.filter(x=>x.rtt<=mn*2+4).map(x=>x.off).sort((a,b)=>a-b);
+    const best=SYNC.samp.slice().sort((a,b)=>a.rtt-b.rtt).slice(0,5).map(x=>x.off).sort((a,b)=>a-b);
     SYNC.off=best[Math.floor(best.length/2)];SYNC.rtt=mn;phoneStat();
   }else if(m.t==='hello')phoneHello(m);
   else if(m.t==='f'){if(SYNC.rx)SYNC.rx.cur={id:m.id,type:m.type,size:m.size,osz:m.osz||m.size,parts:[],got:0}}
@@ -15799,6 +15831,7 @@ async function syncMsg(d){
   else if(m.t==='pause'){if(P.playing)pause(m.fade,m.dur);P.pos=m.pos;ui()}
   else if(m.t==='pos'){if(!P.playing){P.pos=m.pos;ui()}}
   else if(m.t==='jx'){P.pend=null}
+  else if(m.t==='ct'){if(SYNC.testOn&&ctx){const T=perfToCtx(m.at-SYNC.off+(cfg.phOff||0));if(T>ctx.currentTime+.01)click(T,!!m.a,false)}}
   else if(m.t==='jump'){
     if(P.playing&&song){const T=perfToCtx(m.at-SYNC.off+(cfg.phOff||0));P.pend={T:Math.max(T,ctx.currentTime+.03),target:m.target,sec:null}}
   }
@@ -15831,7 +15864,7 @@ const phoneFileIds=()=>new Set(((SYNC.hello&&SYNC.hello.files)||[]).map(f=>f.id)
 const phoneSongReady=sg=>{const ids=phoneFileIds();return sg.tracks.filter(t=>ids.has(t.id)).every(t=>SYNC.blobs.has(t.id))};
 function phoneLastReady(){const m=SYNC.hello;if(!m)return false;const sg=m.songs.find(x=>x.id===m.last)||m.songs[0];return !sg||phoneSongReady(sg)}
 const phVol=r=>{const v=cfg.phVols&&cfg.phVols[r];return v!=null?v:(r==='cue'?(cfg.phCue??1):.8)};
-const phonePrep=sg=>({...sg,tracks:sg.tracks.filter(t=>phoneFileIds().has(t.id)).map(t=>({...t,vol:phVol(t.role),mute:false,out:'st'}))});
+const phonePrep=sg=>({...sg,tracks:sg.tracks.filter(t=>phoneFileIds().has(t.id)).map(t=>({...t,vol:phVol(t.role),mute:!!(cfg.phMute&&cfg.phMute[t.role]),out:'st',...(cfg.phPan&&cfg.phPan[t.role]!=null?(([l,r])=>({vl:l,vr:r}))(panLR(cfg.phPan[t.role])):{vl:undefined,vr:undefined})}))});
 const phDB={
   db:null,
   open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('kbph',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
@@ -15875,7 +15908,7 @@ async function phoneApply(){
     await projLoad(sgs,SYNC.blobs,(m.name||'Proyek')+' (HP)',null,m.last);
     PROJ.dirty=false;SYNC.loaded=true;SYNC.sig=JSON.stringify(m.songs);
     phoneStat('Siap','');syncSend({t:'loaded',id:song&&song.id});
-    phoneVols();phoneAddReady();
+    phoneVols();phInitMix();phoneAddReady();
   }finally{SYNC.applying=false}
 }
 function phoneAddReady(){
@@ -15904,13 +15937,63 @@ async function phonePlay(m){
   if(t0<now+.05){start+=now+.05-t0;t0=now+.05}
   play({start,t0});
 }
+const PH_STR=[['cue','Cue','#7b5cff'],['seq','Instrumen','#ff6a1a'],['vox','Vocal Guide','#ff5fa8'],['perc','Perc','#ffc233'],['click','Metronom','#2dd4a8'],['master','Master','#ffffff']];
+const panLR=p=>[p<=0?1:1-p,p>=0?1:1+p];
+function phBuildMix(){
+  const box=$('#phMix');box.innerHTML='';
+  PH_STR.forEach(([k,n,c])=>{
+    const d=el('div','phStrip'+(k==='master'?' mst':''));d.dataset.k=k;d.style.setProperty('--c',c);
+    d.innerHTML=`<div class="phNm">${n}</div><div class="phPan"><input type="range" min="-100" max="100" step="1" value="0" data-phpan="${k}" aria-label="Pan ${n}"><em>C</em></div><div class="phDb">0.0</div><div class="phFd" data-phf="${k}"><i class="rail"></i><i class="fill"></i><i class="cap"></i></div><button class="phM" data-phm="${k}">M</button>`;
+    box.append(d);
+  });
+  box.querySelectorAll('.phFd').forEach(fd=>{
+    const k=fd.dataset.phf;
+    const mv=e=>{const r=fd.getBoundingClientRect(),p=Math.max(0,Math.min(1,1-(e.clientY-r.top-14)/Math.max(1,r.height-28)));phSetVol(k,pToV(p,dbMax(k)))};
+    fd.addEventListener('pointerdown',e=>{fd.setPointerCapture(e.pointerId);fd.dataset.dn=1;mv(e)});
+    fd.addEventListener('pointermove',e=>{if(fd.dataset.dn)mv(e)});
+    const up=()=>{delete fd.dataset.dn};fd.addEventListener('pointerup',up);fd.addEventListener('pointercancel',up);
+  });
+  box.querySelectorAll('[data-phpan]').forEach(r=>{
+    r.addEventListener('input',()=>phSetPan(r.dataset.phpan,+r.value/100));
+    r.addEventListener('dblclick',()=>{r.value=0;phSetPan(r.dataset.phpan,0)});
+  });
+  box.querySelectorAll('[data-phm]').forEach(b=>b.onclick=()=>phSetMute(b.dataset.phm));
+}
+function phSetVol(k,v){
+  if(PH_ROLES.includes(k)){cfg.phVols=cfg.phVols||{};cfg.phVols[k]=v;if(k==='cue')cfg.phCue=v;songs.forEach(sg=>sg.tracks.forEach(t=>{if(t.role===k)t.vol=v}))}
+  setVol(k,v);phoneVols();
+}
+function phSetPan(k,p){
+  cfg.phPan=cfg.phPan||{};cfg.phPan[k]=p;const[l,r]=panLR(p);
+  if(PH_ROLES.includes(k))songs.forEach(sg=>sg.tracks.forEach(t=>{if(t.role===k){t.vl=l;t.vr=r}}));
+  const t=trkOf(k);
+  if(t){t.vl=l;t.vr=r;try{applyPan(t)}catch(e){}}
+  if(k==='click')cfg.lr.click=[l,r];
+  saveCfg();phoneVols();
+}
+function phSetMute(k){
+  cfg.phMute=cfg.phMute||{};cfg.phMute[k]=!cfg.phMute[k];const m=cfg.phMute[k];
+  songs.forEach(sg=>sg.tracks.forEach(t=>{if(t.role===k)t.mute=m}));
+  if(k==='click'){cfg.phClickMute=m;try{if(clickGain)clickGain.gain.value=m?0:cfg.clickVol*2}catch(e){}}
+  else{const t=trkOf(k);if(t){t.mute=m;applyTrackGain(t)}}
+  saveCfg();phoneVols();
+}
 function phoneVols(){
-  document.querySelectorAll('[data-phv]').forEach(r=>{
-    const k=r.dataset.phv;r.value=Math.round(vToP(getVol(k)||0,dbMax(k))*100);
-    const e=document.querySelector('[data-phe="'+k+'"]');if(e)e.textContent=dbTxt(getVol(k)||0)+' dB';
+  document.querySelectorAll('#phMix .phStrip').forEach(st=>{
+    const k=st.dataset.k,t=trkOf(k),v=getVol(k)||0;
+    st.classList.toggle('off',k!=='master'&&k!=='click'&&!t);
+    st.querySelector('.phFd').style.setProperty('--q',(1-vToP(v,dbMax(k))).toFixed(4));
+    st.querySelector('.phDb').textContent=dbTxt(v);
+    const pn=st.querySelector('[data-phpan]');
+    if(pn&&document.activeElement!==pn){const p=(cfg.phPan&&cfg.phPan[k])||0;pn.value=Math.round(p*100);st.querySelector('.phPan em').textContent=Math.abs(p)<.02?'C':(p<0?'L':'R')+Math.round(Math.abs(p)*100)}
+    st.querySelector('.phM').classList.toggle('on',!!(cfg.phMute&&cfg.phMute[k]));
   });
   document.querySelectorAll('[data-phsub]').forEach(b=>b.classList.toggle('on',+b.dataset.phsub===cfg.sub));
   const o=cfg.phOff||0;$('#phOffR').value=o;$('#phOffE').textContent=o+' ms';
+}
+function phInitMix(){   // pasang pan dan mute click di HP setelah audio siap
+  try{const t=trkOf('click');if(t&&cfg.phPan&&cfg.phPan.click!=null){const[l,r]=panLR(cfg.phPan.click);t.vl=l;t.vr=r;cfg.lr.click=[l,r];applyPan(t)}}catch(e){}
+  try{if(cfg.phMute&&cfg.phMute.click&&clickGain)clickGain.gain.value=0}catch(e){}
 }
 function phoneTick(){
   if(!document.body.classList.contains('phone'))return;
@@ -15924,15 +16007,23 @@ function phoneTick(){
   const B=$('#phBeats');if(B.children.length!==song.bpb){B.innerHTML='';for(let i=0;i<song.bpb;i++)B.append(el('i',i===0?'f':''))}
   [...B.children].forEach((x,i)=>x.classList.toggle('on',P.playing&&beat===i+1));
 }
-document.querySelectorAll('[data-phv]').forEach(r=>r.addEventListener('input',()=>{
-  const k=r.dataset.phv,v=pToV(r.value/100,dbMax(k));
-  if(PH_ROLES.includes(k)){cfg.phVols=cfg.phVols||{};cfg.phVols[k]=v;if(k==='cue')cfg.phCue=v;songs.forEach(sg=>sg.tracks.forEach(t=>{if(t.role===k)t.vol=v}))}
-  setVol(k,v);phoneVols();
-}));
+phBuildMix();
 document.querySelectorAll('[data-phsub]').forEach(b=>b.onclick=()=>{setSub(+b.dataset.phsub);phoneVols()});
 $('#phOffR').addEventListener('input',e=>{cfg.phOff=+e.target.value;saveCfg();phoneVols()});
 $('#phTap').onclick=()=>{initAudio();ctx.resume().then(()=>phoneTick());try{$('#phNS').play()}catch(e){}phKeep()};
-$('#phCal').onclick=()=>$('#phoneView').classList.toggle('cal');
+function phTestSet(on){
+  SYNC.testOn=on;$('#phTest').classList.toggle('on',on);$('#phTest').textContent=on?'Stop tes':'Tes klik bareng';
+  if(on){initAudio();ctx.resume();phKeep()}
+  syncSend({t:'ctest',on:on?1:0});
+}
+$('#phTest').onclick=()=>phTestSet(!SYNC.testOn);
+$('#phFs').onclick=()=>{
+  const d=document.documentElement;
+  if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+  else{const f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)Promise.resolve(f.call(d)).then(()=>{try{screen.orientation.lock('portrait').catch(()=>{})}catch(e){}}).catch(()=>{})}
+};
+document.addEventListener('fullscreenchange',()=>{$('#phFs').textContent=document.fullscreenElement?'Keluar penuh':'Layar penuh'});
+$('#phCal').onclick=()=>{const v=$('#phoneView');v.classList.toggle('cal');if(!v.classList.contains('cal')&&SYNC.testOn)phTestSet(false)};
 $('#phOut').onclick=()=>{
   if(P.playing)pause(false);
   syncClose();SYNC.role=null;clearInterval(SYNC.vt);SYNC.vt=null;
@@ -15971,7 +16062,7 @@ new MutationObserver(()=>{if(!$('#modal').classList.contains('show'))stopScan()}
 /* ----- server lokal di tab (APK): HP cukup scan satu QR ----- */
 const KBH=()=>(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?((Capacitor.Plugins&&Capacitor.Plugins.KbHub)||(Capacitor.registerPlugin&&Capacitor.registerPlugin('KbHub'))):null;
 async function syncHubStart(){
-  syncClose();SYNC.role='tab';SYNC.wsStop=false;
+  syncClose();SYNC.role='tab';SYNC.wsStop=false;initAudio();cpStart();
   const info=await KBH().start({port:8765});
   SYNC.hubInfo=info;
   const mk=ch=>{const ws=new WebSocket('ws://127.0.0.1:'+info.port+'/ws?role=tab&ch='+ch);ws.binaryType='arraybuffer';ws.onmessage=e=>syncMsg(e.data);return ws};
@@ -15988,7 +16079,7 @@ async function syncHubStart(){
 }
 const PHID=(()=>{try{let v=localStorage.getItem('kb-phid');if(!v){v='h'+Math.random().toString(36).slice(2,9);localStorage.setItem('kb-phid',v)}return v}catch(e){return 'h'+Math.random().toString(36).slice(2,9)}})();
 function syncPhoneWS(){
-  syncClose();SYNC.role='phone';SYNC.wsStop=false;
+  syncClose();SYNC.role='phone';SYNC.wsStop=false;cpStart();
   const go=()=>{
     if(SYNC.wsStop)return;
     if(SYNC.dc&&(SYNC.dc.readyState===0||chOpen(SYNC.dc)))return;
@@ -15997,7 +16088,7 @@ function syncPhoneWS(){
     c.onopen=()=>{
       SYNC.ready=true;SYNC.lastPong=performance.now();syncUI();phoneEnter();phKeep();
       clearInterval(SYNC.tmr);let n=0;const ping=()=>{if(SYNC.lastPong&&performance.now()-SYNC.lastPong>9000){try{c.close()}catch(e){}return}syncSend({t:'ping',c:performance.now()})};ping();
-      SYNC.tmr=setInterval(()=>{ping();if(++n>8){clearInterval(SYNC.tmr);SYNC.tmr=setInterval(ping,3000)}},180);
+      SYNC.tmr=setInterval(()=>{ping();if(++n>8){clearInterval(SYNC.tmr);SYNC.tmr=setInterval(ping,1000)}},180);
     };
     c.onclose=()=>{
       if(SYNC.dc!==c)return;
@@ -16036,6 +16127,18 @@ async function syncHubDialog(){
 }
 
 /* ----- dialog Sambung ----- */
+function syncCalTest(on){
+  clearInterval(SYNC.ctT);SYNC.ctT=null;
+  if(!on||SYNC.role!=='tab')return;
+  initAudio();ctx.resume();cpStart();
+  let k=0,nxt=ctx.currentTime+.9;const end=performance.now()+90000;
+  SYNC.ctT=setInterval(()=>{
+    if(performance.now()>end||!syncOn()){clearInterval(SYNC.ctT);SYNC.ctT=null;return}
+    while(nxt<ctx.currentTime+1.3){
+      const a=k%4===0;click(nxt,a,false);syncSend({t:'ct',at:ctxToPerf(nxt),a:a?1:0});nxt+=.5;k++;
+    }
+  },200);
+}
 // tab: kalau lagu/track/tempo diubah, HP otomatis ikut (tanpa kirim ulang manual)
 setInterval(()=>{
   if(!syncOn()||P.playing||SYNC.bSig==null)return;
