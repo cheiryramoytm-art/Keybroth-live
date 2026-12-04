@@ -15693,11 +15693,13 @@ function syncUI(){
 const PH_ROLES=['cue','seq','vox','perc'];
 function syncCueMeta(){
   return songs.slice().sort((a,b)=>(a.ord??a.created)-(b.ord??b.created)).map(sg=>{
-    const m=songMeta(sg);m.tracks=m.tracks.filter(t=>PH_ROLES.includes(t.role)).map(t=>({...t,out:'st',mute:false}));return m;
+    const m=songMeta(sg);m.tracks=m.tracks.filter(t=>PH_ROLES.includes(t.role)).map(t=>({...t,out:'st',mute:false,vol:1,vl:undefined,vr:undefined}));delete m.pad;delete m.chords;delete m.keys;return m;
   });
 }
+function syncSig(){return JSON.stringify(syncCueMeta())+'|'+[...PROJ.blobs.keys()].sort().join()}
 function syncHello(pid){
   const sgs=syncCueMeta();
+  if(!pid||SYNC.bSig==null)SYNC.bSig=syncSig();
   const ids=[];sgs.forEach(s=>s.tracks.forEach(t=>{if(PROJ.blobs.has(t.id)&&!ids.includes(t.id))ids.push(t.id)}));
   const cur=song&&sgs.find(s=>s.id===song.id);
   if(cur)ids.sort((a,b)=>(cur.tracks.some(t=>t.id===b)?1:0)-(cur.tracks.some(t=>t.id===a)?1:0));
@@ -16034,6 +16036,14 @@ async function syncHubDialog(){
 }
 
 /* ----- dialog Sambung ----- */
+// tab: kalau lagu/track/tempo diubah, HP otomatis ikut (tanpa kirim ulang manual)
+setInterval(()=>{
+  if(!syncOn()||P.playing||SYNC.bSig==null)return;
+  const g=syncSig();
+  if(g===SYNC.bSig){SYNC.pSig=null;return}
+  if(SYNC.pSig!==g){SYNC.pSig=g;return}   // tunggu stabil satu putaran
+  SYNC.pSig=null;syncHello();
+},1000);
 function syncLive(){
   const e=$('#syLive');if(!e)return;
   e.textContent=SYNC.ready?(SYNC.phoneOk?((SYNC.n>1?SYNC.n+' HP':'HP')+' tersambung dan siap.'):(SYNC.prog!=null&&SYNC.prog<1?'Mengirim cue ke HP '+Math.round(SYNC.prog*100)+'%':'HP tersambung, menyiapkan data.')):'Belum tersambung.';
