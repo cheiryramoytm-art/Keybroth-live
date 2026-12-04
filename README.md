@@ -1,7 +1,7 @@
 # KEYBROTH Live (APK)
 
 Setelah push ke `main`, GitHub Actions membangun APK otomatis (sekitar 5 menit).
-Unduh di tab **Releases** (file `KEYBROTH-Live.apk`), buka di tablet, izinkan "install dari sumber ini".
+Unduh di tab **Releases** (file `KEYBROTH-Live-vNOMOR.apk`), buka di tablet, izinkan "install dari sumber ini".
 
 Memperbarui app: ganti `www/index.html` dengan `sesi-live.html` terbaru lalu push.
 APK di-sign dengan keystore yang sama (`overrides/debug.keystore`), jadi bisa langsung menimpa versi lama tanpa uninstall.
