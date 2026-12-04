@@ -1,0 +1,56 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install
+        run: npm install
+
+      - name: Tambah platform Android
+        run: |
+          npx cap add android
+          cp overrides/MainActivity.java android/app/src/main/java/com/keybroth/live/MainActivity.java
+          sed -i 's/<application/<application android:largeHeap="true"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          npx capacitor-assets generate --android
+          npx cap sync android
+
+      - name: Build APK
+        run: |
+          mkdir -p ~/.android
+          cp overrides/debug.keystore ~/.android/debug.keystore
+          cd android
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../KEYBROTH-Live.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KEYBROTH-Live-apk
+          path: KEYBROTH-Live.apk
+
+      - name: Rilis (link unduh)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: KEYBROTH Live v${{ github.run_number }}
+          files: KEYBROTH-Live.apk

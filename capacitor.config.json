@@ -1,0 +1,7 @@
+{
+  "appId": "com.keybroth.live",
+  "appName": "KEYBROTH Live",
+  "webDir": "www",
+  "backgroundColor": "#0e0e10",
+  "android": { "allowMixedContent": false }
+}
