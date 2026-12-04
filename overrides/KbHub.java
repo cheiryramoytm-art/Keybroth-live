@@ -244,8 +244,10 @@ public class KbHub {
       phones.remove(c);
       if (c.ch == 0) {
         notifyTab();
+        boolean still = false;
+        for (Client o : phones) if (o.ch == 0 && o.pid.equals(c.pid)) still = true;
         Client t = tab[0];
-        if (t != null) t.sendText("{\"t\":\"bye\",\"pid\":\"" + c.pid + "\"}");
+        if (t != null && !still) t.sendText("{\"t\":\"bye\",\"pid\":\"" + c.pid + "\"}");
       }
     }
   }
@@ -292,22 +294,50 @@ public class KbHub {
 
     void sendText(String t) { send(1, t.getBytes(StandardCharsets.UTF_8)); }
 
-    void send(int op, byte[] d) {
-      if (dead) return;
-      synchronized (wl) {
+    private final java.util.concurrent.LinkedBlockingQueue<byte[]> wq = new java.util.concurrent.LinkedBlockingQueue<>();
+    private final java.util.concurrent.atomic.AtomicInteger wBytes = new java.util.concurrent.atomic.AtomicInteger();
+    private boolean writerStarted;
+
+    private void startWriter() {
+      writerStarted = true;
+      Thread w = new Thread(() -> {
         try {
-          int n = d.length;
-          byte[] hd;
-          if (n < 126) hd = new byte[]{(byte) (0x80 | op), (byte) n};
-          else if (n < 65536) hd = new byte[]{(byte) (0x80 | op), 126, (byte) (n >> 8), (byte) n};
-          else hd = new byte[]{(byte) (0x80 | op), 127, 0, 0, 0, 0, (byte) (n >> 24), (byte) (n >> 16), (byte) (n >> 8), (byte) n};
-          out.write(hd);
-          out.write(d);
-          out.flush();
-        } catch (IOException e) {
+          while (!dead) {
+            byte[] f = wq.poll(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+            if (f == null) continue;
+            out.write(f);
+            if (wq.isEmpty()) out.flush();
+            wBytes.addAndGet(-f.length);
+          }
+        } catch (Exception e) {
           close();
         }
+      }, "kbhub-write");
+      w.setDaemon(true);
+      w.start();
+    }
+
+    void send(int op, byte[] d) {
+      if (dead) return;
+      int n = d.length;
+      byte[] hd;
+      if (n < 126) hd = new byte[]{(byte) (0x80 | op), (byte) n};
+      else if (n < 65536) hd = new byte[]{(byte) (0x80 | op), 126, (byte) (n >> 8), (byte) n};
+      else hd = new byte[]{(byte) (0x80 | op), 127, 0, 0, 0, 0, (byte) (n >> 24), (byte) (n >> 16), (byte) (n >> 8), (byte) n};
+      byte[] f = new byte[hd.length + n];
+      System.arraycopy(hd, 0, f, 0, hd.length);
+      System.arraycopy(d, 0, f, hd.length, n);
+      synchronized (wl) { if (!writerStarted) startWriter(); }
+      if (ch == 1) {
+        while (!dead && wBytes.get() > 2 * 1024 * 1024) {
+          try { Thread.sleep(2); } catch (InterruptedException e) { return; }
+        }
+      } else if (wBytes.get() > 1024 * 1024) {
+        close();
+        return;
       }
+      wBytes.addAndGet(f.length);
+      wq.add(f);
     }
 
     void close() {

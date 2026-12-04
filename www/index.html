@@ -15770,15 +15770,16 @@ async function syncPack(id,b){
 }
 async function syncSendFiles(ids,pid){
   SYNC.sq=SYNC.sq||[];
-  if(SYNC.sq.some(q=>q.pid===pid)||SYNC.curTo===pid&&SYNC.sending)return;
-  SYNC.sq.push({ids,pid});
+  const key=pid+'|'+ids.join();
+  if(SYNC.sq.some(q=>q.key===key)||(SYNC.curKey===key&&SYNC.sending))return;
+  SYNC.sq.push({ids,pid,key});
   if(SYNC.sending)return;
   SYNC.sending=true;
   while(SYNC.sq.length){
-    const q=SYNC.sq.shift();SYNC.curTo=q.pid;
+    const q=SYNC.sq.shift();SYNC.curTo=q.pid;SYNC.curKey=q.key;
     try{await syncSendOne(q.ids,q.pid)}catch(e){}
   }
-  SYNC.sending=false;SYNC.curTo=null;SYNC.prog=1;syncLive();
+  SYNC.sending=false;SYNC.curTo=null;SYNC.curKey=null;SYNC.prog=1;syncLive();
 }
 async function syncSendOne(ids,to){
   const dc=chOpen(SYNC.fd)?SYNC.fd:SYNC.dc;let tot=0,done=0;
@@ -15845,8 +15846,8 @@ async function syncMsg(d){
   else if(m.t==='pause'){if(P.playing)pause(m.fade,m.dur);P.pos=m.pos;ui()}
   else if(m.t==='pos'){if(!P.playing){P.pos=m.pos;ui()}}
   else if(m.t==='jx'){P.pend=null}
-  else if(m.t==='tbs'){SYNC.tbOn=!!m.on;SYNC.duck=!!m.on;SYNC.tbT=0;try{applyMaster()}catch(e){}const b=$('#phTb');if(b)b.hidden=!m.on}
-  else if(m.t==='tb'){phTb(m)}
+  else if(m.t==='tbs'){SYNC.tbLast=performance.now();SYNC.tbOn=!!m.on;SYNC.duck=!!m.on;SYNC.tbT=0;try{applyMaster()}catch(e){}const b=$('#phTb');if(b)b.hidden=!m.on}
+  else if(m.t==='tb'){SYNC.tbLast=performance.now();phTb(m)}
   else if(m.t==='ct'){if(SYNC.testOn&&ctx){const T=perfToCtx(m.at-SYNC.off+(cfg.phOff||0));if(T>ctx.currentTime+.01)click(T,!!m.a,false)}}
   else if(m.t==='jump'){
     if(P.playing&&song){const T=perfToCtx(m.at-SYNC.off+(cfg.phOff||0));P.pend={T:Math.max(T,ctx.currentTime+.03),target:m.target,sec:null}}
@@ -15873,6 +15874,17 @@ function phTb(m){
   const sr=ctx.createBufferSource();sr.buffer=b;sr.connect(tbGain);
   let t=Math.max(SYNC.tbT||0,ctx.currentTime+.09);if(t>ctx.currentTime+.5)t=ctx.currentTime+.09;
   sr.start(t);SYNC.tbT=t+b.duration;
+}
+function phoneWant(){
+  const m=SYNC.hello;if(!m||P.playing)return;
+  const miss=(m.files||[]).filter(f=>SYNC.have.get(f.id)!==f.size||!SYNC.blobs.has(f.id));
+  if(!miss.length){if(SYNC.rx&&!SYNC.rx.cur)SYNC.rx=null;return}
+  const r=SYNC.rx;
+  if(r&&r.got!==SYNC.rxLast){SYNC.rxLast=r.got;return}   // masih jalan
+  SYNC.rxLast=r?r.got:-1;
+  SYNC.rx={left:miss.length,got:0,gotO:0,doneO:0,total:miss.reduce((a,f)=>a+f.size,0),cur:null};
+  SYNC.rxLast=0;
+  syncSend({t:'need',ids:miss.map(f=>f.id)});
 }
 function phKeep(){
   try{$('#phKeep').play().catch(()=>{})}catch(e){}
@@ -15937,7 +15949,10 @@ async function phoneApply(){
     PROJ.dirty=false;SYNC.loaded=true;SYNC.sig=JSON.stringify(m.songs);
     phoneStat('Siap','');syncSend({t:'loaded',id:song&&song.id});
     phoneVols();phInitMix();phoneAddReady();
-  }finally{SYNC.applying=false}
+  }finally{
+    SYNC.applying=false;
+    if(SYNC.hello!==m&&!P.playing){SYNC.loaded=false;if(phoneLastReady())phoneApply()}
+  }
 }
 function phoneAddReady(){
   const m=SYNC.hello;if(!m||!SYNC.loaded)return;
@@ -16025,6 +16040,9 @@ function phInitMix(){   // pasang pan dan mute click di HP setelah audio siap
 }
 function phoneTick(){
   if(!document.body.classList.contains('phone'))return;
+  {const n=performance.now();
+   if(SYNC.ready&&n-(SYNC.wantChk||0)>2500){SYNC.wantChk=n;try{phoneWant()}catch(e){}}
+   if(SYNC.tbOn&&n-(SYNC.tbLast||0)>1500){SYNC.tbOn=false;SYNC.duck=false;try{applyMaster()}catch(e){}const b=$('#phTb');if(b)b.hidden=true}}
   {const t=$('#phTap');if(t){const need=!ctx||ctx.state!=='running';if(t.hidden!==!need)t.hidden=!need}}
   if(!song)return;
   const pos=posNow(),bd=barD(),rel=pos-song.origin;
@@ -16121,6 +16139,7 @@ function syncPhoneWS(){
     c.onclose=()=>{
       if(SYNC.dc!==c)return;
       SYNC.ready=false;clearInterval(SYNC.tmr);phoneStat('Koneksi putus, menyambung lagi','bad');
+      SYNC.tbOn=false;SYNC.duck=false;try{applyMaster()}catch(e){}{const b=$('#phTb');if(b)b.hidden=true}
       try{f.close()}catch(e){}
       clearTimeout(SYNC.retry);SYNC.retry=setTimeout(go,1500);
     };
@@ -16207,7 +16226,7 @@ function tbUI(){
   const k=$('#tbKey');if(k)k.textContent=TB.mapping?'Tekan tombol pedal...':'Tombol pedal: '+(cfg.tbKey||'belum diatur');
   const st=$('#tbSt');if(st)st.textContent=TB.err||(TB.on?'Suara kamu terkirim ke semua HP. Volume lagu di HP turun sedikit selagi bicara.':'Mic standmic bisa dipakai lewat soundcard USB. Suara hanya ke HP, tidak ke output tab.');
   const lv=$('#tbLv');if(lv)lv.style.width=Math.min(100,Math.round(TB.lvl*500))+'%';
-  if(!syncOn()&&TB.on){TB.on=false}
+  if(!syncOn()&&(TB.on||TB.stream)){TB.on=false;tbClose()}
 }
 setInterval(tbUI,150);
 document.addEventListener('keydown',e=>{
