@@ -31,6 +31,8 @@ jobs:
           npx cap add android
           cp overrides/MainActivity.java android/app/src/main/java/com/keybroth/live/MainActivity.java
           cp overrides/KbHub.java overrides/KbHubPlugin.java android/app/src/main/java/com/keybroth/live/
+          sed -i 's#<application#<application android:usesCleartextTraffic="true"#' android/app/src/main/AndroidManifest.xml
+          grep -n usesCleartext android/app/src/main/AndroidManifest.xml
           sed -i 's/<application/<application android:largeHeap="true"/' android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' android/app/src/main/AndroidManifest.xml
           cp overrides/styles.xml android/app/src/main/res/values/styles.xml

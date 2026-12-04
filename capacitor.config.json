@@ -5,5 +5,8 @@
   "backgroundColor": "#0e0e10",
   "android": {
     "allowMixedContent": true
+  },
+  "server": {
+    "cleartext": true
   }
 }
