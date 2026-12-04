@@ -188,7 +188,13 @@ public class KbHub {
     out.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + acc + "\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
     out.flush();
     s.setSoTimeout(0);
+    String pid = qm.get("id");
+    if (pid == null) pid = "";
+    pid = pid.replaceAll("[^A-Za-z0-9_-]", "");
+    if (pid.length() > 24) pid = pid.substring(0, 24);
+    if (pid.isEmpty()) pid = "p" + Long.toString(System.nanoTime() % 100000000L, 36);
     Client c = new Client(s, in, out, isTab, ch);
+    c.pid = pid;
     register(c);
     try {
       c.readLoop();
@@ -218,14 +224,15 @@ public class KbHub {
       if (old != null) old.close();
       if (c.ch == 0) {
         notifyTab();
-        if (phoneCount() > 0) c.sendText("{\"t\":\"hi\"}");
+        for (Client p : phones) if (p.ch == 0) c.sendText("{\"t\":\"hi\",\"pid\":\"" + p.pid + "\"}");
       }
     } else {
+      for (Client o : phones) if (o.ch == c.ch && o.pid.equals(c.pid)) { phones.remove(o); o.close(); }
       phones.add(c);
       if (c.ch == 0) {
         notifyTab();
         Client t = tab[0];
-        if (t != null) t.sendText("{\"t\":\"hi\"}");
+        if (t != null) t.sendText("{\"t\":\"hi\",\"pid\":\"" + c.pid + "\"}");
       }
     }
   }
@@ -235,21 +242,47 @@ public class KbHub {
       synchronized (this) { if (tab[c.ch] == c) tab[c.ch] = null; }
     } else {
       phones.remove(c);
-      if (c.ch == 0) notifyTab();
+      if (c.ch == 0) {
+        notifyTab();
+        Client t = tab[0];
+        if (t != null) t.sendText("{\"t\":\"bye\",\"pid\":\"" + c.pid + "\"}");
+      }
     }
   }
 
   private void relay(Client from, int op, byte[] data) {
     if (from.isTab) {
-      for (Client p : phones) if (p.ch == from.ch) p.send(op, data);
+      String to = null;
+      if (op == 1) {
+        // pesan teks dengan {"to":"id", ... } hanya dikirim ke satu HP
+        if (data.length > 10 && data[0] == '{' && data[1] == '"' && data[2] == 't' && data[3] == 'o' && data[4] == '"' && data[5] == ':' && data[6] == '"') {
+          int e = 7;
+          while (e < data.length && data[e] != '"') e++;
+          to = new String(data, 7, e - 7, StandardCharsets.ISO_8859_1);
+        }
+        if (from.ch == 1) from.tgt = to;
+      } else {
+        to = from.tgt;
+      }
+      for (Client p : phones) if (p.ch == from.ch && (to == null || to.equals(p.pid))) p.send(op, data);
     } else {
       Client t = tab[from.ch];
-      if (t != null) t.send(op, data);
+      if (t == null) return;
+      if (op == 1 && data.length > 1 && data[0] == '{') {
+        byte[] ins = ("{\"pid\":\"" + from.pid + "\",").getBytes(StandardCharsets.ISO_8859_1);
+        byte[] nd = new byte[ins.length + data.length - 1];
+        System.arraycopy(ins, 0, nd, 0, ins.length);
+        System.arraycopy(data, 1, nd, ins.length, data.length - 1);
+        data = nd;
+      }
+      t.send(op, data);
     }
   }
 
   private class Client {
     final Socket s; final InputStream in; final OutputStream out; final boolean isTab; final int ch;
+    volatile String pid = "";
+    volatile String tgt = null;
     private final Object wl = new Object();
     private volatile boolean dead;
 

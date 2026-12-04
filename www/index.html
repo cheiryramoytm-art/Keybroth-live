@@ -508,11 +508,12 @@ body.phone{padding-left:0!important}
 /* HP: hanya volume */
 #phSong,#phSec,#phBar,#phBeats{display:none}
 #phTap{position:fixed;inset:0;z-index:5;border:0;border-radius:0;background:var(--bg,#0e0e10);color:var(--ink);font-size:20px;font-weight:600;padding:30px}
-.phVols{margin-top:0;flex:1;justify-content:center;gap:34px}
-.phVols label{grid-template-columns:1fr;gap:10px;font-size:18px}
+.phVols{margin-top:0;flex:1;justify-content:center;gap:18px}
+.phVols label{grid-template-columns:1fr;gap:4px;font-size:17px}
 .phVols label em{position:absolute;right:0;top:3px;font-size:14px}
 .phVols label{position:relative}
-.phVols input[type=range]{height:48px}
+.phVols input[type=range]{height:40px}
+.phSub{display:flex;align-items:center;gap:8px;font-size:17px}.phSub b{font-weight:400;flex:1}.phSub button{min-height:44px;padding:0 16px;font-size:15px}.phSub button.on{background:var(--amber);color:#000}
 .phVols label.off{display:none}
 #phoneView.cal .phVols label.off{display:grid}
 </style>
@@ -528,6 +529,7 @@ body.phone{padding-left:0!important}
 </aside>
 
 <div id="phoneView" aria-label="Mode HP">
+  <audio id="phKeep" loop playsinline src="data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAPAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"></audio>
   <button id="phTap" hidden>Ketuk sekali untuk mengaktifkan suara</button>
   <video id="phNS" muted loop playsinline src="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAN0bW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAp50cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAABAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAQAAABAAAAAAIWbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAKABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABwW1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAYFzdGJsAAAAvXN0c2QAAAAAAAAAAQAAAK1hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAQABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAM2F2Y0MBZAAK/+EAGGdkAAqs2UQmwEQAAAMABAAAAwAoPEiWWAEABGjvvLD9+PgAAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAAGLAAABiwAAAAGHN0dHMAAAAAAAAAAQAAAAUAAAgAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAAA4Y3R0cwAAAAAAAAAFAAAAAQAAEAAAAAABAAAoAAAAAAEAABAAAAAAAQAAAAAAAAABAAAIAAAAABxzdHNjAAAAAAAAAAEAAAABAAAABQAAAAEAAAAoc3RzegAAAAAAAAAAAAAABQAAAuQAAAAOAAAADAAAAAwAAAAMAAAAFHN0Y28AAAAAAAAAAQAAA6QAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAADHm1kYXQAAAK3BgX//7PcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MSByZWY9MSBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgzOjB4MyBtZT1oZXggc3VibWU9MiBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0wIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MCA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0wIHRocmVhZHM9MiBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgc3RpdGNoYWJsZT0xIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0zIGJfcHlyYW1pZD0yIGJfYWRhcHQ9MSBiX2JpYXM9MCBkaXJlY3Q9MSB3ZWlnaHRiPTEgb3Blbl9nb3A9MCB3ZWlnaHRwPTEga2V5aW50PTI1MCBrZXlpbnRfbWluPTUgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAlZYiEABX/5P8F4P70O193s/77x35plUJ12Qa00/EQ8mLEiG0B5wAAAApBmiQYgl/+qZ00AAAACEGeQkIJ/wLHAAAACAGeYUQS/wTEAAAACAGeY0QS/wTF" style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none"></video>
   <div class="phTop"><i id="phDot"></i><span id="phSt">Menunggu tab</span><button id="phCal">Kalibrasi</button><button id="phOut">Putuskan</button></div>
@@ -536,8 +538,12 @@ body.phone{padding-left:0!important}
   <div id="phBeats"></div>
   <div class="phVols">
     <label>Cue<input type="range" min="0" max="100" data-phv="cue"><em data-phe="cue"></em></label>
+    <label>Instrumen<input type="range" min="0" max="100" data-phv="seq"><em data-phe="seq"></em></label>
+    <label>Vocal Guide<input type="range" min="0" max="100" data-phv="vox"><em data-phe="vox"></em></label>
+    <label>Percussion<input type="range" min="0" max="100" data-phv="perc"><em data-phe="perc"></em></label>
     <label>Metronom<input type="range" min="0" max="100" data-phv="click"><em data-phe="click"></em></label>
     <label>Master<input type="range" min="0" max="100" data-phv="master"><em data-phe="master"></em></label>
+    <div class="phSub"><b>Click</b><button data-phsub="1">1/4</button><button data-phsub="2">1/8</button><button data-phsub="4">1/16</button></div>
     <label class="off">Offset HP<input type="range" min="-200" max="200" step="1" id="phOffR"><em id="phOffE">0 ms</em></label>
     
   </div>
@@ -13595,7 +13601,7 @@ function sched(){
   else if(cfg.auto&&!P.pend&&!P.autoBusy)autoCheck(horizon);
   if(P.pend&&P.pend.T<horizon){
     clicksUntil(P.pend.T-.002);
-    syncJumpSend(P.pend);
+    if(!P.pend.sent)syncJumpSend(P.pend);
     doJump(P.pend);P.pend=null;
   }
   clicksUntil(horizon);
@@ -13709,13 +13715,14 @@ function jumpTo(target,secId){
     if(x<0||x>W)TL.x0=target-W*.1/TL.px;
     ui();return;
   }
-  if(P.pend){P.pend.target=target;P.pend.sec=secId;ui();return}
+  if(P.pend){P.pend.target=target;P.pend.sec=secId;if(P.pend.sent)syncJumpSend(P.pend);ui();return}
   const A=lastAnchor(),base=Math.max(ctx.currentTime+.12,A.ctx);
   const lead=A.song+(base-A.ctx);
   const unit=cfg.quant==='bar'?barD():bd();
   const k=Math.ceil((lead-song.origin)/unit-1e-6);
   const bs=song.origin+k*unit;
   P.pend={T:A.ctx+(bs-A.song),target,sec:secId};
+  if(syncOn()){syncJumpSend(P.pend);P.pend.sent=1}
   ui();
 }
 function gotoSection(m){jumpTo(markerTime(m),m.id)}
@@ -14346,7 +14353,7 @@ $('#pMetro').onclick=()=>{
   else{cfg.metro=true;if(P.playing)M.armed=true;saveCfg();ui()}
 };
 $('#pAuto').onclick=()=>{cfg.auto=!cfg.auto;P.autoBusy=false;saveCfg();ui()};
-$('#pLoop').onclick=()=>{cfg.loop=!cfg.loop;if(!cfg.loop&&P.pend&&P.pend.sec===null)P.pend=null;saveCfg();ui()};
+$('#pLoop').onclick=()=>{cfg.loop=!cfg.loop;if(!cfg.loop&&P.pend&&P.pend.sec===null){if(P.pend.sent)syncSend({t:'jx'});P.pend=null}saveCfg();ui()};
 $('#countin').onchange=e=>{cfg.countin=+e.target.value;saveCfg()};
 $('#quant').onchange=e=>{cfg.quant=e.target.value;saveCfg()};
 $('#bpb').onchange=e=>{checkpoint();song.bpb=+e.target.value;buildBeats();persist();ui()};
@@ -15683,67 +15690,105 @@ function syncUI(){
 }
 
 /* ----- tab: kirim data ke HP ----- */
+const PH_ROLES=['cue','seq','vox','perc'];
 function syncCueMeta(){
   return songs.slice().sort((a,b)=>(a.ord??a.created)-(b.ord??b.created)).map(sg=>{
-    const m=songMeta(sg);m.tracks=m.tracks.filter(t=>t.role==='cue').map(t=>({...t,out:'st',mute:false}));return m;
+    const m=songMeta(sg);m.tracks=m.tracks.filter(t=>PH_ROLES.includes(t.role)).map(t=>({...t,out:'st',mute:false}));return m;
   });
 }
-function syncHello(){
+function syncHello(pid){
   const sgs=syncCueMeta();
   const ids=[];sgs.forEach(s=>s.tracks.forEach(t=>{if(PROJ.blobs.has(t.id)&&!ids.includes(t.id))ids.push(t.id)}));
   const cur=song&&sgs.find(s=>s.id===song.id);
   if(cur)ids.sort((a,b)=>(cur.tracks.some(t=>t.id===b)?1:0)-(cur.tracks.some(t=>t.id===a)?1:0));
-  syncSend({t:'hello',songs:sgs,last:song&&song.id,name:PROJ.name,files:ids.map(id=>({id,size:PROJ.blobs.get(id).size,type:PROJ.blobs.get(id).type||''}))});
+  const o={t:'hello',songs:sgs,last:song&&song.id,name:PROJ.name,files:ids.map(id=>({id,size:PROJ.blobs.get(id).size,type:PROJ.blobs.get(id).type||''}))};
+  syncSend(pid?{to:pid,...o}:o);
 }
-async function syncSendFiles(ids){
-  if(SYNC.sending)return;SYNC.sending=true;
+async function syncPack(id,b){
+  SYNC.pack=SYNC.pack||new Map();
+  if(SYNC.pack.has(id))return SYNC.pack.get(id);
+  if(b.size<3e6)return b;
+  const hd=new Uint8Array(await b.slice(0,4).arrayBuffer());
+  if(!(hd[0]===82&&hd[1]===73&&hd[2]===70&&hd[3]===70))return b;   // hanya WAV; MP3/OGG sudah kecil
+  initAudio();
+  const buf=await ctx.decodeAudioData(await b.arrayBuffer());
+  const sr=32000,n=Math.max(1,Math.round(buf.duration*sr));
+  const oc=new OfflineAudioContext(1,n,sr),src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start();
+  const x=(await oc.startRendering()).getChannelData(0),pcm=new Int16Array(n);
+  for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,x[i]));pcm[i]=v<0?v*32768:v*32767}
+  const h=new ArrayBuffer(44),d=new DataView(h),w=(o,t)=>{for(let i=0;i<t.length;i++)d.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);
+  const out=new Blob([h,pcm.buffer],{type:'audio/wav'});
+  SYNC.pack.set(id,out);return out;
+}
+async function syncSendFiles(ids,pid){
+  SYNC.sq=SYNC.sq||[];
+  if(SYNC.sq.some(q=>q.pid===pid)||SYNC.curTo===pid&&SYNC.sending)return;
+  SYNC.sq.push({ids,pid});
+  if(SYNC.sending)return;
+  SYNC.sending=true;
+  while(SYNC.sq.length){
+    const q=SYNC.sq.shift();SYNC.curTo=q.pid;
+    try{await syncSendOne(q.ids,q.pid)}catch(e){}
+  }
+  SYNC.sending=false;SYNC.curTo=null;SYNC.prog=1;syncLive();
+}
+async function syncSendOne(ids,to){
   const dc=chOpen(SYNC.fd)?SYNC.fd:SYNC.dc;let tot=0,done=0;
+  const J=o=>JSON.stringify(to?{to,...o}:o);
   ids.forEach(id=>{const b=PROJ.blobs.get(id);if(b)tot+=b.size});
-  try{
-    for(const id of ids){
-      const b=PROJ.blobs.get(id);if(!b)continue;
-      dc.send(JSON.stringify({t:'f',id,size:b.size,type:b.type||''}));
-      for(let o=0;o<b.size;o+=262144){
-        const ab=await b.slice(o,o+262144).arrayBuffer();
-        for(let k=0;k<ab.byteLength;k+=16384){
-          if(!chOpen(dc))throw new Error('putus');
-          if(dc.bufferedAmount>524288)await chDrain(dc,524288);
-          dc.send(ab.slice(k,k+16384));
-        }
-        done+=ab.byteLength;SYNC.prog=tot?done/tot:1;syncLive();
+  SYNC.gone=SYNC.gone||{};
+  for(const id of ids){
+    const b0=PROJ.blobs.get(id);if(!b0)continue;
+    let b=b0;
+    if(!P.playing){try{b=await syncPack(id,b0)}catch(e){b=b0}}
+    if(to&&SYNC.gone[to])return;
+    dc.send(J({t:'f',id,size:b.size,osz:b0.size,type:b.type||b0.type||''}));
+    for(let o=0;o<b.size;o+=262144){
+      const ab=await b.slice(o,o+262144).arrayBuffer();
+      for(let k=0;k<ab.byteLength;k+=16384){
+        if(!chOpen(dc)||(to&&SYNC.gone[to]))return;
+        if(dc.bufferedAmount>524288)await chDrain(dc,524288);
+        dc.send(ab.slice(k,k+16384));
       }
-      dc.send(JSON.stringify({t:'fe',id}));
+      done+=ab.byteLength/b.size*b0.size;SYNC.prog=tot?done/tot:1;syncLive();
     }
-  }catch(e){}
-  SYNC.sending=false;SYNC.prog=1;syncLive();
+    dc.send(J({t:'fe',id}));
+  }
 }
 
 /* ----- pesan masuk (tab dan HP) ----- */
 async function syncMsg(d){
   if(typeof d!=='string'){   // potongan file
-    const r=SYNC.rx;if(r&&r.cur){r.cur.parts.push(d);r.cur.got+=d.byteLength;r.got+=d.byteLength;phoneStat((SYNC.loaded?'Siap · menerima lagu lain ':'Menerima dari tab ')+Math.round(r.got/Math.max(1,r.total)*100)+'%','')}
+    const r=SYNC.rx;if(r&&r.cur){const cu=r.cur;cu.parts.push(d);cu.got+=d.byteLength;r.got+=d.byteLength;r.gotO=(r.doneO||0)+Math.min(1,cu.got/Math.max(1,cu.size))*cu.osz;phoneStat((SYNC.loaded?'Siap · menerima lagu lain ':'Menerima dari tab ')+Math.min(100,Math.round(r.gotO/Math.max(1,r.total)*100))+'%','')}
     return;
   }
   let m;try{m=JSON.parse(d)}catch(e){return}
   if(SYNC.role==='tab'){
-    if(m.t==='hi')syncHello();
-    else if(m.t==='ping')syncSend({t:'pong',c:m.c,s:performance.now()});
-    else if(m.t==='need')syncSendFiles(m.ids||[]);
-    else if(m.t==='loaded'){syncSend({t:'sel',id:song.id,pos:P.pos});SYNC.phoneOk=true;syncLive()}
-    else if(m.t==='phone'){SYNC.ready=m.n>0;if(!SYNC.ready){SYNC.phoneOk=false;SYNC.prog=null}syncUI();syncLive()}
+    if(m.t==='hi'){if(m.pid&&SYNC.gone)delete SYNC.gone[m.pid];syncHello(m.pid)}
+    else if(m.t==='bye'){SYNC.gone=SYNC.gone||{};if(m.pid)SYNC.gone[m.pid]=1}
+    else if(m.t==='ping')syncSend({...(m.pid?{to:m.pid}:{}),t:'pong',c:m.c,s:performance.now()});
+    else if(m.t==='need')syncSendFiles(m.ids||[],m.pid);
+    else if(m.t==='loaded'){
+      SYNC.phoneOk=true;syncLive();
+      const to=m.pid?{to:m.pid}:{};
+      if(P.playing&&song){const lead=.7;syncSend({...to,t:'play',song:song.id,start:posNow()+lead,at:ctxToPerf(ctx.currentTime+lead)})}
+      else if(song)syncSend({...to,t:'sel',id:song.id,pos:P.pos});
+    }
+    else if(m.t==='phone'){SYNC.n=m.n;SYNC.ready=m.n>0;if(!SYNC.ready){SYNC.phoneOk=false;SYNC.prog=null}syncUI();syncLive()}
     return;
   }
   if(m.t==='pong'){
-    const now=performance.now(),rtt=now-m.c,off=m.s-(m.c+now)/2;
+    const now=performance.now(),rtt=now-m.c,off=m.s-(m.c+now)/2;SYNC.lastPong=now;
     SYNC.samp.push({rtt,off});if(SYNC.samp.length>14)SYNC.samp.shift();
     const mn=SYNC.samp.reduce((a,x)=>Math.min(a,x.rtt),1e9);
     const best=SYNC.samp.filter(x=>x.rtt<=mn*2+4).map(x=>x.off).sort((a,b)=>a-b);
     SYNC.off=best[Math.floor(best.length/2)];SYNC.rtt=mn;phoneStat();
   }else if(m.t==='hello')phoneHello(m);
-  else if(m.t==='f'){if(SYNC.rx)SYNC.rx.cur={id:m.id,type:m.type,size:m.size,parts:[],got:0}}
+  else if(m.t==='f'){if(SYNC.rx)SYNC.rx.cur={id:m.id,type:m.type,size:m.size,osz:m.osz||m.size,parts:[],got:0}}
   else if(m.t==='fe'){
     const r=SYNC.rx;if(!r||!r.cur)return;
-    SYNC.blobs.set(r.cur.id,new Blob(r.cur.parts,{type:r.cur.type||'audio/mpeg'}));SYNC.have.set(r.cur.id,r.cur.size);r.cur=null;r.left--;
+    {const bl=new Blob(r.cur.parts,{type:r.cur.type||'audio/mpeg'});SYNC.blobs.set(r.cur.id,bl);SYNC.have.set(r.cur.id,r.cur.osz);phDB.put(r.cur.id,{osz:r.cur.osz,blob:bl});r.doneO=(r.doneO||0)+r.cur.osz}r.cur=null;r.left--;
     if(r.left<=0)SYNC.rx=null;
     if(!SYNC.loaded){if(phoneLastReady())phoneApply()}else phoneAddReady();
   }
@@ -15751,6 +15796,7 @@ async function syncMsg(d){
   else if(m.t==='play')phonePlay(m);
   else if(m.t==='pause'){if(P.playing)pause(m.fade,m.dur);P.pos=m.pos;ui()}
   else if(m.t==='pos'){if(!P.playing){P.pos=m.pos;ui()}}
+  else if(m.t==='jx'){P.pend=null}
   else if(m.t==='jump'){
     if(P.playing&&song){const T=perfToCtx(m.at-SYNC.off+(cfg.phOff||0));P.pend={T:Math.max(T,ctx.currentTime+.03),target:m.target,sec:null}}
   }
@@ -15765,6 +15811,10 @@ function phoneStat(txt,cls){
   e.textContent=base+(SYNC.ready&&SYNC.rtt<1e8?' · ping '+Math.round(SYNC.rtt)+' ms':'');
   $('#phDot').className=SYNC.ready?(SYNC.stCls==='bad'?'bad':'ok'):(SYNC.stCls||'');
 }
+function phKeep(){
+  try{$('#phKeep').play().catch(()=>{})}catch(e){}
+  try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'KEYBROTH Live',artist:'Monitor HP'});navigator.mediaSession.playbackState='playing'}}catch(e){}
+}
 function phoneEnter(){
   document.body.classList.add('phone');
   cfg.auto=false;cfg.loop=false;cfg.metro=true;
@@ -15778,19 +15828,38 @@ function phoneEnter(){
 const phoneFileIds=()=>new Set(((SYNC.hello&&SYNC.hello.files)||[]).map(f=>f.id));
 const phoneSongReady=sg=>{const ids=phoneFileIds();return sg.tracks.filter(t=>ids.has(t.id)).every(t=>SYNC.blobs.has(t.id))};
 function phoneLastReady(){const m=SYNC.hello;if(!m)return false;const sg=m.songs.find(x=>x.id===m.last)||m.songs[0];return !sg||phoneSongReady(sg)}
-const phonePrep=sg=>({...sg,tracks:sg.tracks.filter(t=>phoneFileIds().has(t.id)).map(t=>({...t,vol:cfg.phCue??1,mute:false,out:'st'}))});
-function phoneHello(m){
+const phVol=r=>{const v=cfg.phVols&&cfg.phVols[r];return v!=null?v:(r==='cue'?(cfg.phCue??1):.8)};
+const phonePrep=sg=>({...sg,tracks:sg.tracks.filter(t=>phoneFileIds().has(t.id)).map(t=>({...t,vol:phVol(t.role),mute:false,out:'st'}))});
+const phDB={
+  db:null,
+  open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('kbph',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async get(k){try{const d=await this.open();return await new Promise(res=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}},
+  async put(k,v){try{const d=await this.open();d.transaction('f','readwrite').objectStore('f').put(v,k)}catch(e){}},
+  async prune(keep){try{const d=await this.open();const q=d.transaction('f','readwrite').objectStore('f');q.openKeyCursor().onsuccess=e=>{const c=e.target.result;if(c){if(!keep.has(c.key))q.delete(c.key);c.continue()}}}catch(e){}}
+};
+async function phoneHello(m){
   if(P.playing)return;
-  SYNC.hello=m;SYNC.loaded=false;
+  SYNC.hello=m;
+  for(const f of (m.files||[])){
+    if(SYNC.have.get(f.id)===f.size&&SYNC.blobs.has(f.id))continue;
+    const c=await phDB.get(f.id);
+    if(c&&c.osz===f.size&&c.blob){SYNC.blobs.set(f.id,c.blob);SYNC.have.set(f.id,f.size)}
+  }
+  if(SYNC.hello!==m||P.playing)return;
+  phDB.prune(new Set((m.files||[]).map(f=>f.id)));
   const ids=(m.files||[]).filter(f=>SYNC.have.get(f.id)!==f.size||!SYNC.blobs.has(f.id));
+  const sig=JSON.stringify(m.songs);
+  if(SYNC.loaded&&!ids.length&&SYNC.sig===sig){phoneStat('Siap','');syncSend({t:'loaded',id:song&&song.id});return}
+  SYNC.loaded=false;
   const total=ids.reduce((a,f)=>a+f.size,0);
-  SYNC.rx=ids.length?{left:ids.length,got:0,total,cur:null}:null;
+  SYNC.rx=ids.length?{left:ids.length,got:0,gotO:0,doneO:0,total,cur:null}:null;
   phoneStat(ids.length?'Menerima dari tab 0%':'Memuat lagu','');
   const askIds=ids.map(f=>f.id);
   (async()=>{
     if(!chOpen(SYNC.fd))for(let i=0;i<60&&!chOpen(SYNC.fd);i++)await sleepMs(50);
     await sleepMs(150);
-    syncSend({t:'need',ids:askIds});
+    if(SYNC.hello!==m)return;
+    if(askIds.length)syncSend({t:'need',ids:askIds});
     if(askIds.length)setTimeout(()=>{if(SYNC.rx&&SYNC.rx.got===0&&SYNC.hello===m)syncSend({t:'need',ids:askIds})},4000);
   })();
   if(!ids.length)phoneApply();
@@ -15802,7 +15871,7 @@ async function phoneApply(){
     phoneStat('Memuat lagu','');
     const sgs=m.songs.filter(phoneSongReady).map(phonePrep);
     await projLoad(sgs,SYNC.blobs,(m.name||'Proyek')+' (HP)',null,m.last);
-    PROJ.dirty=false;SYNC.loaded=true;
+    PROJ.dirty=false;SYNC.loaded=true;SYNC.sig=JSON.stringify(m.songs);
     phoneStat('Siap','');syncSend({t:'loaded',id:song&&song.id});
     phoneVols();phoneAddReady();
   }finally{SYNC.applying=false}
@@ -15814,7 +15883,7 @@ function phoneAddReady(){
     const n=phonePrep(sg);n.tracks.forEach(t=>{t.buf=null;t.nch=2;t.peaks=null;delete t.file});songs.push(n);
   });
   songs.sort((a,b)=>(a.ord??a.created)-(b.ord??b.created));
-  if(SYNC.rx)phoneStat('Siap · menerima lagu lain '+Math.round(SYNC.rx.got/Math.max(1,SYNC.rx.total)*100)+'%','');
+  if(SYNC.rx)phoneStat('Siap · menerima lagu lain '+Math.min(100,Math.round((SYNC.rx.gotO||0)/Math.max(1,SYNC.rx.total)*100))+'%','');
   else phoneStat('Siap','');
   if(SYNC.pendSel&&songs.some(x=>x.id===SYNC.pendSel.id)){const p=SYNC.pendSel;SYNC.pendSel=null;phoneSel(p)}
 }
@@ -15838,6 +15907,7 @@ function phoneVols(){
     const k=r.dataset.phv;r.value=Math.round(vToP(getVol(k)||0,dbMax(k))*100);
     const e=document.querySelector('[data-phe="'+k+'"]');if(e)e.textContent=dbTxt(getVol(k)||0)+' dB';
   });
+  document.querySelectorAll('[data-phsub]').forEach(b=>b.classList.toggle('on',+b.dataset.phsub===cfg.sub));
   const o=cfg.phOff||0;$('#phOffR').value=o;$('#phOffE').textContent=o+' ms';
 }
 function phoneTick(){
@@ -15854,11 +15924,12 @@ function phoneTick(){
 }
 document.querySelectorAll('[data-phv]').forEach(r=>r.addEventListener('input',()=>{
   const k=r.dataset.phv,v=pToV(r.value/100,dbMax(k));
-  if(k==='cue')cfg.phCue=v;
+  if(PH_ROLES.includes(k)){cfg.phVols=cfg.phVols||{};cfg.phVols[k]=v;if(k==='cue')cfg.phCue=v;songs.forEach(sg=>sg.tracks.forEach(t=>{if(t.role===k)t.vol=v}))}
   setVol(k,v);phoneVols();
 }));
+document.querySelectorAll('[data-phsub]').forEach(b=>b.onclick=()=>{setSub(+b.dataset.phsub);phoneVols()});
 $('#phOffR').addEventListener('input',e=>{cfg.phOff=+e.target.value;saveCfg();phoneVols()});
-$('#phTap').onclick=()=>{initAudio();ctx.resume().then(()=>phoneTick());try{$('#phNS').play()}catch(e){}};
+$('#phTap').onclick=()=>{initAudio();ctx.resume().then(()=>phoneTick());try{$('#phNS').play()}catch(e){}phKeep()};
 $('#phCal').onclick=()=>$('#phoneView').classList.toggle('cal');
 $('#phOut').onclick=()=>{
   if(P.playing)pause(false);
@@ -15913,24 +15984,37 @@ async function syncHubStart(){
   await new Promise(res=>{f.onopen=res;setTimeout(res,2000)});
   return info;
 }
+const PHID=(()=>{try{let v=localStorage.getItem('kb-phid');if(!v){v='h'+Math.random().toString(36).slice(2,9);localStorage.setItem('kb-phid',v)}return v}catch(e){return 'h'+Math.random().toString(36).slice(2,9)}})();
 function syncPhoneWS(){
   syncClose();SYNC.role='phone';SYNC.wsStop=false;
   const go=()=>{
     if(SYNC.wsStop)return;
-    const mk=ch=>{const ws=new WebSocket('ws://'+location.host+'/ws?role=phone&ch='+ch);ws.binaryType='arraybuffer';ws.onmessage=e=>syncMsg(e.data);return ws};
+    if(SYNC.dc&&(SYNC.dc.readyState===0||chOpen(SYNC.dc)))return;
+    const mk=ch=>{const ws=new WebSocket('ws://'+location.host+'/ws?role=phone&id='+PHID+'&ch='+ch);ws.binaryType='arraybuffer';ws.onmessage=e=>syncMsg(e.data);return ws};
     const c=mk('c'),f=mk('f');SYNC.dc=c;SYNC.fd=f;
     c.onopen=()=>{
-      SYNC.ready=true;syncUI();phoneEnter();
-      clearInterval(SYNC.tmr);let n=0;const ping=()=>syncSend({t:'ping',c:performance.now()});ping();
+      SYNC.ready=true;SYNC.lastPong=performance.now();syncUI();phoneEnter();phKeep();
+      clearInterval(SYNC.tmr);let n=0;const ping=()=>{if(SYNC.lastPong&&performance.now()-SYNC.lastPong>9000){try{c.close()}catch(e){}return}syncSend({t:'ping',c:performance.now()})};ping();
       SYNC.tmr=setInterval(()=>{ping();if(++n>8){clearInterval(SYNC.tmr);SYNC.tmr=setInterval(ping,3000)}},180);
     };
     c.onclose=()=>{
       if(SYNC.dc!==c)return;
       SYNC.ready=false;clearInterval(SYNC.tmr);phoneStat('Koneksi putus, menyambung lagi','bad');
       try{f.close()}catch(e){}
-      setTimeout(go,1500);
+      clearTimeout(SYNC.retry);SYNC.retry=setTimeout(go,1500);
     };
   };
+  SYNC.goNow=go;
+  if(!SYNC.vis){
+    SYNC.vis=1;
+    const wake=()=>{
+      if(SYNC.role!=='phone'||SYNC.wsStop)return;
+      if(chOpen(SYNC.dc)){if(SYNC.lastPong&&performance.now()-SYNC.lastPong>6000){try{SYNC.dc.close()}catch(e){}}}
+      else{clearTimeout(SYNC.retry);SYNC.goNow&&SYNC.goNow()}
+    };
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();phKeep();try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}});
+    addEventListener('online',wake);addEventListener('pageshow',wake);
+  }
   go();
 }
 async function syncHubDialog(){
@@ -15952,7 +16036,7 @@ async function syncHubDialog(){
 /* ----- dialog Sambung ----- */
 function syncLive(){
   const e=$('#syLive');if(!e)return;
-  e.textContent=SYNC.ready?(SYNC.phoneOk?'HP tersambung dan siap.':(SYNC.prog!=null&&SYNC.prog<1?'Mengirim cue ke HP '+Math.round(SYNC.prog*100)+'%':'HP tersambung, menyiapkan data.')):'Belum tersambung.';
+  e.textContent=SYNC.ready?(SYNC.phoneOk?((SYNC.n>1?SYNC.n+' HP':'HP')+' tersambung dan siap.'):(SYNC.prog!=null&&SYNC.prog<1?'Mengirim cue ke HP '+Math.round(SYNC.prog*100)+'%':'HP tersambung, menyiapkan data.')):'Belum tersambung.';
 }
 function syncModal(){
   if(SYNC.role==='phone'&&SYNC.ready)return;
