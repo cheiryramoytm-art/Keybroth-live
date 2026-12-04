@@ -15603,8 +15603,10 @@ function sdpPack(sdp){
   const g=r=>{const m=sdp.match(r);return m?m[1].trim():''};
   const u=g(/a=ice-ufrag:(.+)/),pw=g(/a=ice-pwd:(.+)/),fp=g(/a=fingerprint:sha-256 (.+)/).replace(/:/g,'').toLowerCase();
   const c=[];sdp.split(/\r?\n/).forEach(l=>{const m=l.match(/^a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ host/);if(m&&!m[1].includes(':'))c.push(m[1]+':'+m[2])});
-  if(!u||!pw||fp.length!==64||!c.length)throw new Error('Jaringan tidak ditemukan. Pastikan WiFi atau hotspot menyala.');
-  return 'KB1|'+u+'|'+pw+'|'+fp+'|'+c.join(',');
+  const priv=c.filter(x=>/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(x));
+  const use=(priv.length?priv:c).slice(0,3);
+  if(!u||!pw||fp.length!==64||!use.length)throw new Error('Jaringan tidak ditemukan. Pastikan WiFi atau hotspot menyala.');
+  return 'KB1|'+u+'|'+pw+'|'+fp+'|'+use.join(',');
 }
 function sdpUnpack(txt,isOffer){
   txt=String(txt).trim();{const i=txt.indexOf('KB1|');if(i>0)txt=txt.slice(i)}
@@ -15617,9 +15619,11 @@ function sdpUnpack(txt,isOffer){
   return L.join('\r\n')+'\r\n';
 }
 const gatherDone=pc=>new Promise(res=>{
-  if(pc.iceGatheringState==='complete')return res();
-  const t=setTimeout(res,2500);
-  pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);res()}});
+  let done=false,t1=null;const fin=()=>{if(!done){done=true;res()}};
+  if(pc.iceGatheringState==='complete')return fin();
+  setTimeout(fin,2500);
+  pc.addEventListener('icecandidate',e=>{if(!e.candidate){fin();return}if(!t1)t1=setTimeout(fin,350)});
+  pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete')fin()});
 });
 function syncClose(){
   clearInterval(SYNC.tmr);SYNC.tmr=null;
@@ -15631,6 +15635,10 @@ async function camWarm(){try{const s=await navigator.mediaDevices.getUserMedia({
 function syncMk(){
   const pc=new RTCPeerConnection({iceServers:[]});SYNC.pc=pc;
   pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed')syncLost()};
+  pc.oniceconnectionstatechange=()=>{
+    const m=document.getElementById('syMsg'),st=pc.iceConnectionState;
+    if(m&&!SYNC.ready){if(st==='checking')m.textContent='Menghubungkan lewat jaringan';else if(st==='failed')m.textContent='Gagal tersambung. Pastikan tab dan HP di WiFi atau hotspot yang sama, lalu coba lagi.'}
+  };
   return pc;
 }
 async function syncHostStart(){
@@ -15707,7 +15715,7 @@ async function syncSendFiles(ids){
 /* ----- pesan masuk (tab dan HP) ----- */
 async function syncMsg(d){
   if(typeof d!=='string'){   // potongan file
-    const r=SYNC.rx;if(r&&r.cur){r.cur.parts.push(d);r.cur.got+=d.byteLength;r.got+=d.byteLength;phoneStat('Menerima dari tab '+Math.round(r.got/Math.max(1,r.total)*100)+'%','')}
+    const r=SYNC.rx;if(r&&r.cur){r.cur.parts.push(d);r.cur.got+=d.byteLength;r.got+=d.byteLength;phoneStat((SYNC.loaded?'Siap · menerima lagu lain ':'Menerima dari tab ')+Math.round(r.got/Math.max(1,r.total)*100)+'%','')}
     return;
   }
   let m;try{m=JSON.parse(d)}catch(e){return}
@@ -15729,7 +15737,8 @@ async function syncMsg(d){
   else if(m.t==='fe'){
     const r=SYNC.rx;if(!r||!r.cur)return;
     SYNC.blobs.set(r.cur.id,new Blob(r.cur.parts,{type:r.cur.type||'audio/mpeg'}));SYNC.have.set(r.cur.id,r.cur.size);r.cur=null;r.left--;
-    if(r.left<=0){SYNC.rx=null;phoneApply()}
+    if(r.left<=0)SYNC.rx=null;
+    if(!SYNC.loaded){if(phoneLastReady())phoneApply()}else phoneAddReady();
   }
   else if(m.t==='sel')phoneSel(m);
   else if(m.t==='play')phonePlay(m);
@@ -15759,9 +15768,13 @@ function phoneEnter(){
   if(!SYNC.vt)SYNC.vt=setInterval(phoneTick,70);
   buildBeats();
 }
+const phoneFileIds=()=>new Set(((SYNC.hello&&SYNC.hello.files)||[]).map(f=>f.id));
+const phoneSongReady=sg=>{const ids=phoneFileIds();return sg.tracks.filter(t=>ids.has(t.id)).every(t=>SYNC.blobs.has(t.id))};
+function phoneLastReady(){const m=SYNC.hello;if(!m)return false;const sg=m.songs.find(x=>x.id===m.last)||m.songs[0];return !sg||phoneSongReady(sg)}
+const phonePrep=sg=>({...sg,tracks:sg.tracks.filter(t=>phoneFileIds().has(t.id)).map(t=>({...t,vol:cfg.phCue??1,mute:false,out:'st'}))});
 function phoneHello(m){
   if(P.playing)return;
-  SYNC.hello=m;
+  SYNC.hello=m;SYNC.loaded=false;
   const ids=(m.files||[]).filter(f=>SYNC.have.get(f.id)!==f.size||!SYNC.blobs.has(f.id));
   const total=ids.reduce((a,f)=>a+f.size,0);
   SYNC.rx=ids.length?{left:ids.length,got:0,total,cur:null}:null;
@@ -15770,16 +15783,30 @@ function phoneHello(m){
   if(!ids.length)phoneApply();
 }
 async function phoneApply(){
-  const m=SYNC.hello;if(!m||P.playing)return;
-  phoneStat('Memuat lagu','');
-  const sgs=m.songs.map(s=>({...s,tracks:s.tracks.filter(t=>SYNC.blobs.has(t.id)).map(t=>({...t,vol:cfg.phCue??1,mute:false,out:'st'}))}));
-  await projLoad(sgs,SYNC.blobs,(m.name||'Proyek')+' (HP)',null,m.last);
-  PROJ.dirty=false;
-  phoneStat(SYNC.ready?'Siap':'','');syncSend({t:'loaded',id:song&&song.id});
-  phoneVols();
+  const m=SYNC.hello;if(!m||P.playing||SYNC.applying)return;
+  SYNC.applying=true;
+  try{
+    phoneStat('Memuat lagu','');
+    const sgs=m.songs.filter(phoneSongReady).map(phonePrep);
+    await projLoad(sgs,SYNC.blobs,(m.name||'Proyek')+' (HP)',null,m.last);
+    PROJ.dirty=false;SYNC.loaded=true;
+    phoneStat('Siap','');syncSend({t:'loaded',id:song&&song.id});
+    phoneVols();phoneAddReady();
+  }finally{SYNC.applying=false}
+}
+function phoneAddReady(){
+  const m=SYNC.hello;if(!m||!SYNC.loaded)return;
+  m.songs.forEach(sg=>{
+    if(songs.some(x=>x.id===sg.id)||!phoneSongReady(sg))return;
+    const n=phonePrep(sg);n.tracks.forEach(t=>{t.buf=null;t.nch=2;t.peaks=null;delete t.file});songs.push(n);
+  });
+  songs.sort((a,b)=>(a.ord??a.created)-(b.ord??b.created));
+  if(SYNC.rx)phoneStat('Siap · menerima lagu lain '+Math.round(SYNC.rx.got/Math.max(1,SYNC.rx.total)*100)+'%','');
+  else phoneStat('Siap','');
+  if(SYNC.pendSel&&songs.some(x=>x.id===SYNC.pendSel.id)){const p=SYNC.pendSel;SYNC.pendSel=null;phoneSel(p)}
 }
 async function phoneSel(m){
-  if(!songs.some(s=>s.id===m.id))return;
+  if(!songs.some(s=>s.id===m.id)){SYNC.pendSel=m;return}
   if(!song||song.id!==m.id){if(P.playing)pause(false);await selectSong(m.id)}
   if(!P.playing){P.pos=m.pos||0;ui()}
   phoneVols();
