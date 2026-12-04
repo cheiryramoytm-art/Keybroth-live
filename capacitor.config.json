@@ -3,5 +3,7 @@
   "appName": "KEYBROTH Live",
   "webDir": "www",
   "backgroundColor": "#0e0e10",
-  "android": { "allowMixedContent": false }
+  "android": {
+    "allowMixedContent": true
+  }
 }
