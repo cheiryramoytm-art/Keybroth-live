@@ -579,6 +579,10 @@ body.tab-perf .ptr button{padding:0 8px}
 body.tab-perf .pv-side .pv-vol{gap:2px}
 body.tab-perf .pv-side input[type=range]{height:28px}
 .pv-hero{border:1px solid var(--line);border-top:6px solid var(--c,var(--amber));box-shadow:none}
+.phNudge{display:none;gap:8px}#phoneView.cal .phVols .phNudge.off{display:flex}.phNudge button{flex:1;min-height:44px}
+#phoneView.cal .phVols #phDiag.off{display:block;font-size:12px;line-height:1.5;color:var(--dim)}
+#tabOffBox{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding-top:10px;border-top:1px solid #ffffff1a}
+#tabOffBox .mrow button{min-width:56px}
 </style>
 </head>
 <body class="tab-edit">
@@ -603,7 +607,9 @@ body.tab-perf .pv-side input[type=range]{height:28px}
   <div class="phVols">
     <div class="phSub"><b>Click</b><button data-phsub="1">1/4</button><button data-phsub="2">1/8</button><button data-phsub="4">1/16</button></div>
     <div class="phTest off"><button id="phTest">Tes klik bareng</button><small>Tab dan HP bunyi klik bersamaan. Geser Offset HP sampai kedua klik terdengar satu.</small></div>
-    <label class="off">Offset HP<input type="range" min="-200" max="200" step="1" id="phOffR"><em id="phOffE">0 ms</em></label>
+    <label class="off">Offset HP<input type="range" min="-600" max="600" step="1" id="phOffR"><em id="phOffE">0 ms</em></label>
+    <div class="phNudge off"><button data-nudge="-10">&minus;10</button><button data-nudge="-1">&minus;1</button><button data-nudge="1">+1</button><button data-nudge="10">+10</button></div>
+    <div class="stat off" id="phDiag"></div>
     
   </div>
 </div>
@@ -13746,7 +13752,7 @@ async function play(rm){
   P.anchors=[{ctx:t0,song:start}];P.pend=null;P.vis=[];P.autoBusy=false;P.glide=null;
   const k=Math.ceil((start-song.origin)/step-1e-6);P.beatSong=song.origin+k*step;
   P.playing=true;
-  if(syncOn()&&!rm)syncSend({t:'play',song:song.id,start,at:ctxToPerf(t0)});
+  if(syncOn()&&!rm)syncSend({t:'play',song:song.id,start,at:syncAt(t0)});
   startSources(t0,start);
   P.timer=tkStart(sched,25);sched();
   try{if(navigator.wakeLock)P.wake=await navigator.wakeLock.request('screen')}catch(e){}
@@ -15689,7 +15695,8 @@ function perfToCtx(p){
   if(o&&o.performanceTime>0&&o.contextTime>0){const v=o.contextTime+(p-o.performanceTime)/1000;return v}
   return fb;
 }
-function syncJumpSend(p){if(syncOn()&&p)syncSend({t:'jump',at:ctxToPerf(p.T),target:p.target})}
+const syncAt=t=>ctxToPerf(t)+(cfg.tabOff||0);
+function syncJumpSend(p){if(syncOn()&&p)syncSend({t:'jump',at:syncAt(p.T),target:p.target})}
 
 /* kode QR: hanya ufrag, pwd, fingerprint dan kandidat LAN, jadi QR kecil dan mudah dipindai */
 function sdpPack(sdp){
@@ -15856,7 +15863,7 @@ async function syncMsg(d){
     else if(m.t==='loaded'){
       SYNC.phoneOk=true;syncLive();
       const to=m.pid?{to:m.pid}:{};
-      if(P.playing&&song){const lead=.7;syncSend({...to,t:'play',song:song.id,start:posNow()+lead,at:ctxToPerf(ctx.currentTime+lead)})}
+      if(P.playing&&song){const lead=.7;syncSend({...to,t:'play',song:song.id,start:posNow()+lead,at:syncAt(ctx.currentTime+lead)})}
       else if(song)syncSend({...to,t:'sel',id:song.id,pos:P.pos});
     }
     else if(m.t==='phone'){SYNC.n=m.n;SYNC.ready=m.n>0;if(!SYNC.ready){SYNC.phoneOk=false;SYNC.prog=null}syncUI();syncLive()}
@@ -15901,23 +15908,24 @@ function phoneStat(txt,cls){
 /* ----- anti drift: tab kirim posisi tiap 2 dtk, HP koreksi kalau meleset > 12 ms ----- */
 setInterval(()=>{
   if(SYNC.role==='tab'&&P.playing&&song&&syncOn()&&SYNC.ready&&ctx&&ctx.state==='running'&&!P.pend)
-    syncSend({t:'hb',song:song.id,pos:posNow(),at:ctxToPerf(ctx.currentTime)});
-},2000);
+    syncSend({t:'hb',song:song.id,pos:posNow(),at:syncAt(ctx.currentTime),ol:Math.round(((ctx.outputLatency||0)+(ctx.baseLatency||0))*1000)});
+},1000);
 function phHb(m){
   if(!P.playing||!song||song.id!==m.song||P.pend||P.loading||!ctx)return;
   const now=performance.now();if(now<(SYNC.hbBlock||0))return;
   const Tp=perfToCtx(m.at-SYNC.off+(cfg.phOff||0));
   if(!isFinite(Tp)||!P.anchors.length||P.anchors[0].ctx>Tp)return;
   let a=null;for(const q of P.anchors)if(q.ctx<=Tp)a=q;
-  const err=a.song+(Tp-a.ctx)-m.pos;SYNC.hbErr=err;
+  const err=a.song+(Tp-a.ctx)-m.pos;SYNC.hbErr=err;SYNC.tabOl=m.ol;
   if(Math.abs(err)>1){SYNC.hbE=[];return}
   const E=SYNC.hbE=(SYNC.hbE||[]).concat(err).slice(-3);
-  if(E.length<3||!E.every(e=>Math.abs(e)>.012&&Math.sign(e)===Math.sign(E[0])))return;
+  const need=now<(SYNC.hbFast||0)?1:3;
+  if(E.length<need||!E.slice(-need).every(e=>Math.abs(e)>.006&&Math.sign(e)===Math.sign(E[E.length-1])))return;
   const A=P.anchors[P.anchors.length-1],base=Math.max(ctx.currentTime+.15,A.ctx);
   const unit=barD(),k=Math.ceil((A.song+(base-A.ctx)-song.origin)/unit-1e-6),bs=song.origin+k*unit;
   const T=A.ctx+(bs-A.song);
   P.pend={T,target:m.pos+(T-Tp),sec:null,sent:1};
-  SYNC.hbE=[];SYNC.hbBlock=now+6000;SYNC.hbFix=(SYNC.hbFix||0)+1;
+  SYNC.hbE=[];SYNC.hbBlock=now+(need===1?3000:5000);SYNC.hbFix=(SYNC.hbFix||0)+1;
 }
 function phoneWant(){
   const m=SYNC.hello;if(!m||P.playing)return;
@@ -16104,6 +16112,7 @@ function phoneTick(){
   if(!document.body.classList.contains('phone'))return;
   {const n=performance.now();
    if(SYNC.pendPlay)phTryPlay();
+   if(n-(SYNC.diagT||0)>500){SYNC.diagT=n;try{phDiag()}catch(e){}}
    if(SYNC.ready&&n-(SYNC.wantChk||0)>2500){SYNC.wantChk=n;try{phoneWant()}catch(e){}}
   }
   {const t=$('#phTap');if(t){const need=!ctx||ctx.state!=='running';if(t.hidden!==!need)t.hidden=!need}}
@@ -16118,7 +16127,15 @@ function phoneTick(){
 }
 phBuildMix();
 document.querySelectorAll('[data-phsub]').forEach(b=>b.onclick=()=>{setSub(+b.dataset.phsub);phoneVols()});
-$('#phOffR').addEventListener('input',e=>{cfg.phOff=+e.target.value;saveCfg();phoneVols()});
+$('#phOffR').addEventListener('input',e=>{cfg.phOff=+e.target.value;saveCfg();phoneVols();SYNC.hbFast=performance.now()+8000;SYNC.hbBlock=0;SYNC.hbE=[]});
+document.querySelectorAll('[data-nudge]').forEach(b=>b.onclick=()=>{cfg.phOff=Math.max(-600,Math.min(600,(cfg.phOff||0)+(+b.dataset.nudge)));saveCfg();phoneVols();SYNC.hbFast=performance.now()+8000;SYNC.hbBlock=0;SYNC.hbE=[]});
+function phDiag(){
+  const e=$('#phDiag');if(!e||!$('#phoneView').classList.contains('cal'))return;
+  const r=SYNC.samp.map(x=>x.rtt),mean=r.reduce((a,b)=>a+b,0)/Math.max(1,r.length),jit=Math.sqrt(r.reduce((a,b)=>a+(b-mean)**2,0)/Math.max(1,r.length));
+  const lat=ctx?Math.round(((ctx.outputLatency||0)+(ctx.baseLatency||0))*1000):0;
+  const sel=P.playing&&SYNC.hbErr!=null?(SYNC.hbErr>=0?'+':'')+(SYNC.hbErr*1000).toFixed(1)+' ms':'-';
+  e.textContent='Selisih posisi vs tab: '+sel+' · ping '+(SYNC.rtt||0).toFixed(0)+' ms · jitter '+jit.toFixed(0)+' ms · latensi audio HP '+lat+' ms'+(SYNC.tabOl!=null?' · tab '+SYNC.tabOl+' ms':'');
+}
 $('#phTap').onclick=()=>{initAudio();ctx.resume().then(()=>phoneTick());try{$('#phNS').play()}catch(e){}phKeep()};
 function phTestSet(on){
   SYNC.testOn=on;$('#phTest').classList.toggle('on',on);$('#phTest').textContent=on?'Stop tes':'Tes klik bareng';
@@ -16220,7 +16237,10 @@ function syncPhoneWS(){
   go();
 }
 async function syncHubDialog(){
-  modal(`<h2>Sambung HP</h2><div class="stat" id="syMsg">Menyiapkan</div><div class="syQ"><div><b>Scan di HP</b><canvas id="syCv"></canvas></div></div><div class="stat" id="syIp"></div><div class="stat" id="syLive"></div><div class="mrow"><button id="syX" class="on">Tutup</button></div>`,()=>{$('#syX').onclick=closeModal});
+  modal(`<h2>Sambung HP</h2><div class="stat" id="syMsg">Menyiapkan</div><div class="syQ"><div><b>Scan di HP</b><canvas id="syCv"></canvas></div></div><div class="stat" id="syIp"></div><div class="stat" id="syLive"></div><div id="tabOffBox"><b>Latensi jalur tab</b><input type="range" id="tabOffR" min="-100" max="500" step="1"><div class="mrow"><button data-tnudge="-10">&minus;10</button><button data-tnudge="-1">&minus;1</button><button data-tnudge="1">+1</button><button data-tnudge="10">+10</button><em id="tabOffE" style="align-self:center"></em></div><div class="stat">Isi kalau suara tab keluar lewat soundcard atau mixer dan terdengar lebih telat dari HP. Berlaku untuk semua HP. Cek dengan Tes klik bareng di HP.</div></div><div class="mrow"><button id="syX" class="on">Tutup</button></div>`,()=>{$('#syX').onclick=closeModal;
+    {const R=$('#tabOffR'),E=$('#tabOffE'),up=()=>{R.value=cfg.tabOff||0;E.textContent=(cfg.tabOff||0)+' ms'};up();
+     R.oninput=()=>{cfg.tabOff=+R.value;saveCfg();up()};
+     document.querySelectorAll('[data-tnudge]').forEach(b=>b.onclick=()=>{cfg.tabOff=Math.max(-100,Math.min(500,(cfg.tabOff||0)+(+b.dataset.tnudge)));saveCfg();up()})}});
   let info;
   try{info=(SYNC.role==='tab'&&SYNC.hubInfo&&chOpen(SYNC.dc))?SYNC.hubInfo:await syncHubStart()}
   catch(e){if($('#syMsg'))$('#syMsg').textContent='Server lokal gagal menyala: '+((e&&e.message)||e);return}
@@ -16244,7 +16264,7 @@ function syncCalTest(on){
   SYNC.ctT=setInterval(()=>{
     if(performance.now()>end||!syncOn()){clearInterval(SYNC.ctT);SYNC.ctT=null;return}
     while(nxt<ctx.currentTime+1.3){
-      const a=k%4===0;click(nxt,a,false);syncSend({t:'ct',at:ctxToPerf(nxt),a:a?1:0});nxt+=.5;k++;
+      const a=k%4===0;click(nxt,a,false);syncSend({t:'ct',at:syncAt(nxt),a:a?1:0});nxt+=.5;k++;
     }
   },200);
 }
