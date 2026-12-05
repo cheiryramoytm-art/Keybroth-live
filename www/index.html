@@ -526,15 +526,6 @@ body.phone{padding-left:0!important}
 .phStrip.mst .phPan{visibility:hidden}
 .phM{grid-row:1/3;grid-column:3;min-height:44px;width:100%;padding:0;font-size:14px}.phM.on{background:#d23b3b;color:#fff}
 .phStrip.mst .phM{visibility:hidden}
-#phTb{background:#d23b3b;color:#fff;font-weight:700;text-align:center;border-radius:10px;padding:8px;letter-spacing:.08em}
-#phTb[hidden]{display:none}
-#tbFab{position:fixed;right:14px;bottom:14px;z-index:70;min-height:48px;padding:0 18px;font-size:15px;font-weight:600;border-radius:24px;box-shadow:0 4px 14px #0008}
-#tbFab[hidden]{display:none}
-#tbFab.on{background:#d23b3b;color:#fff}
-.tbBox{display:flex;flex-direction:column;gap:8px;margin-top:6px;padding-top:10px;border-top:1px solid #ffffff1a}
-.tbBox select{width:100%;min-height:40px}
-.tbMeter{height:8px;border-radius:4px;background:#000;overflow:hidden}.tbMeter i{display:block;height:100%;width:0;background:var(--amber)}
-.tbBox button.on{background:#d23b3b;color:#fff}
 .phVols label{grid-template-columns:1fr;gap:4px;font-size:15px}
 .phVols label em{position:absolute;right:0;top:3px;font-size:14px}
 .phVols label{position:relative}
@@ -545,6 +536,49 @@ body.phone{padding-left:0!important}
 #phoneView.cal .phVols .phTest.off{display:flex;flex-direction:column;gap:6px}
 .phTest small{font-size:13px;color:var(--dim);font-weight:300}
 .phTest button.on{background:var(--amber);color:#000}
+
+/* ===== MODE: Editor / Perform ===== */
+.tabs .navLbl{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);opacity:.65;text-align:center;padding:12px 0 2px;flex:none}
+.tabs .modeBtn{background:var(--panel);border:1px solid var(--line2);color:var(--ink)}
+body:not(.tab-perf) .tabs .modeBtn[data-tab=edit],body.tab-perf .tabs .modeBtn[data-tab=perf]{background:var(--amber);color:var(--on);border-color:var(--amber);box-shadow:0 6px 18px rgba(var(--ar),.32)}
+.tabs .modeBtn::before{display:none!important}
+.tabs .perfOnly{display:none}
+body.tab-perf .tabs .perfOnly{display:flex}
+body.tab-perf .tabs :is([data-tab=chd],[data-tab=pad],[data-tab=met],[data-tab=mas],#fileBtn,#kmToggle,.navLbl){display:none}
+body.perf-lock .tabs .modeBtn[data-tab=edit]{opacity:.3;pointer-events:none}
+body.perf-lock .tabs #perfLock{background:var(--red);border-color:var(--red);color:#fff}
+@media (max-width:760px){.tabs .navLbl{display:none}}
+.card h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:700}
+/* stage Perform: besar, jelas, dari jauh */
+body.tab-perf{background:#08080a}
+body.tab-perf .ptr{padding:14px var(--pad);background:linear-gradient(180deg,#1a1a1f,var(--bg));border-bottom-color:var(--line2)}
+body.tab-perf .ptr .play{width:112px;height:76px;font-size:36px;border-radius:20px;box-shadow:0 8px 26px rgba(var(--ar),.35)}
+body.tab-perf .ptr .stopb{width:76px;height:76px;border-radius:20px}
+body.tab-perf .ptr .song b{font-size:20px}
+body.tab-perf .ptr .pos b{font-size:40px;line-height:1}
+body.tab-perf .ptr .pbpm b{font-size:40px;line-height:1}
+body.tab-perf #perfView{gap:18px;padding-top:18px}
+.pv-hero{padding:22px 26px;border-left-width:12px;border-radius:24px}
+.pv-hero b{font-size:clamp(44px,10vh,104px);letter-spacing:-.02em}
+#pvNext{font-size:20px!important;font-weight:700!important;color:var(--ink);letter-spacing:0!important}
+.pv-secs{counter-reset:sc;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.pv-secs .sec{position:relative;counter-increment:sc;border-radius:24px}
+.pv-secs .sec::before{content:counter(sc);position:absolute;top:12px;left:18px;font-size:13px;font-weight:800;opacity:.55}
+.pv-secs .sec b{font-size:clamp(30px,6vh,58px)}
+.pv-secs .sec.q{animation:pvq 1s ease-in-out infinite}
+@keyframes pvq{50%{box-shadow:0 0 0 6px rgba(255,255,255,.55)}}
+body.tab-perf .pv-side .card{background:#101013}
+
+body.tab-perf .ptr .play{width:96px;height:72px}
+body.tab-perf .ptr .stopb{width:68px;height:72px}
+body.tab-perf .ptr .pos b,body.tab-perf .ptr .pbpm b{font-size:32px}
+body.tab-perf .ptr .pbpm small{display:none}
+body.tab-perf .ptr{gap:8px}
+body.tab-perf .ptr button{padding:0 8px}
+.pv-hero{border-left:1px solid var(--line);box-shadow:inset 12px 0 0 var(--c,var(--amber))}
+body.tab-perf .pv-side .pv-vol{gap:2px}
+body.tab-perf .pv-side input[type=range]{height:28px}
+.pv-hero{border:1px solid var(--line);border-top:6px solid var(--c,var(--amber));box-shadow:none}
 </style>
 </head>
 <body class="tab-edit">
@@ -558,11 +592,9 @@ body.phone{padding-left:0!important}
 </aside>
 
 <div id="phoneView" aria-label="Mode HP">
-  <button id="tbFab" hidden>Talkback</button>
   <audio id="phKeep" loop playsinline src="data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAPAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"></audio>
   <button id="phTap" hidden>Ketuk sekali untuk mengaktifkan suara</button>
   <video id="phNS" muted loop playsinline src="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAN0bW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAp50cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAABAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAQAAABAAAAAAIWbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAKABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABwW1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAYFzdGJsAAAAvXN0c2QAAAAAAAAAAQAAAK1hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAQABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAM2F2Y0MBZAAK/+EAGGdkAAqs2UQmwEQAAAMABAAAAwAoPEiWWAEABGjvvLD9+PgAAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAAGLAAABiwAAAAGHN0dHMAAAAAAAAAAQAAAAUAAAgAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAAA4Y3R0cwAAAAAAAAAFAAAAAQAAEAAAAAABAAAoAAAAAAEAABAAAAAAAQAAAAAAAAABAAAIAAAAABxzdHNjAAAAAAAAAAEAAAABAAAABQAAAAEAAAAoc3RzegAAAAAAAAAAAAAABQAAAuQAAAAOAAAADAAAAAwAAAAMAAAAFHN0Y28AAAAAAAAAAQAAA6QAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAADHm1kYXQAAAK3BgX//7PcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MSByZWY9MSBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgzOjB4MyBtZT1oZXggc3VibWU9MiBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0wIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MCA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0wIHRocmVhZHM9MiBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgc3RpdGNoYWJsZT0xIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0zIGJfcHlyYW1pZD0yIGJfYWRhcHQ9MSBiX2JpYXM9MCBkaXJlY3Q9MSB3ZWlnaHRiPTEgb3Blbl9nb3A9MCB3ZWlnaHRwPTEga2V5aW50PTI1MCBrZXlpbnRfbWluPTUgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAlZYiEABX/5P8F4P70O193s/77x35plUJ12Qa00/EQ8mLEiG0B5wAAAApBmiQYgl/+qZ00AAAACEGeQkIJ/wLHAAAACAGeYUQS/wTEAAAACAGeY0QS/wTF" style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none"></video>
-  <div id="phTb" hidden>TALKBACK</div>
   <div class="phTop"><i id="phDot"></i><span id="phSt">Menunggu tab</span><button id="phCal">Kalibrasi</button><button id="phFs">Layar penuh</button><button id="phOut">Putuskan</button></div>
   <div><div id="phSong">-</div><div id="phSec"></div></div>
   <div id="phBar">1<small>.1</small></div>
@@ -12990,8 +13022,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
 <nav class="tabs" id="tabs">
   <div class="brand" id="aboutBtn" role="button" tabindex="0" aria-label="Menu aplikasi" style="cursor:pointer"><svg class="bi" viewBox="0 0 253 295"><use href="#kbIcon" width="253" height="295"/></svg><svg class="bw" viewBox="0 0 335 38"><use href="#kbWord" width="335" height="38"/></svg></div>
-  <button data-tab="edit" class="sel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="10" height="4" rx="1"/><rect x="9" y="10" width="12" height="4" rx="1"/><rect x="5" y="16" width="9" height="4" rx="1"/></svg><span>Editor</span></button>
-  <button data-tab="perf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Perform</span></button>
+  <button data-tab="edit" class="sel modeBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="10" height="4" rx="1"/><rect x="9" y="10" width="12" height="4" rx="1"/><rect x="5" y="16" width="9" height="4" rx="1"/></svg><span>Editor</span></button>
+  <button data-tab="perf" class="modeBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Perform</span></button>
+  <button id="perfLock" class="perfOnly" aria-label="Kunci layar Perform"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Kunci</span></button>
+  <button id="perfFs" class="perfOnly" aria-label="Layar penuh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Penuh</span></button>
+  <div class="navLbl">Alat</div>
   <button data-tab="chd" id="tabChd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Chord</span></button>
   <button data-tab="pad"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg><span>Pad</span></button>
   <button data-tab="met" id="tabMet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8l-2.5-15h-3z"/><path d="M12 15l5-9"/></svg><span>Metronome</span></button>
@@ -13434,7 +13469,7 @@ let ctx,buses=[],pre=[],analysers=[],merger=null,nPhys=2,clickTrack=null,noiseBu
 /* ---------- audio graph ---------- */
 function initAudio(){
   if(ctx)return;
-  try{ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'})}catch(e){ctx=new (window.AudioContext||window.webkitAudioContext)()}
+  try{ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch(e){ctx=new (window.AudioContext||window.webkitAudioContext)()}
   masterGain=ctx.createGain();shaper=ctx.createWaveShaper();
   masterGain.connect(shaper);shaper.connect(ctx.destination);
   applyChannels();
@@ -13688,8 +13723,8 @@ function maybeLoop(horizon){
 }
 async function play(rm){
   if(!song||P.playing||P.loading)return;
-  initAudio();await ctx.resume();
-  const LEAD=syncOn()?SYNC.lead:.12;
+  initAudio();await ctx.resume();cpSample();
+  const LEAD=(syncOn()&&SYNC.ready)?.09:.04;
   const step=clickStep();let start=P.pos;
   let t0=ctx.currentTime+LEAD;
   if(rm){start=rm.start;t0=rm.t0}
@@ -13743,7 +13778,7 @@ function jumpTo(target,secId){
     ui();return;
   }
   if(P.pend){P.pend.target=target;P.pend.sec=secId;if(P.pend.sent)syncJumpSend(P.pend);ui();return}
-  const A=lastAnchor(),base=Math.max(ctx.currentTime+.12,A.ctx);
+  const A=lastAnchor(),base=Math.max(ctx.currentTime+((syncOn()&&SYNC.ready)?.09:.04),A.ctx);
   const lead=A.song+(base-A.ctx);
   const unit=cfg.quant==='bar'?barD():bd();
   const k=Math.ceil((lead-song.origin)/unit-1e-6);
@@ -14727,13 +14762,11 @@ function getVol(k){
   if(k==='click')return cfg.clickVol;
   if(k==='master')return cfg.masVol;
   if(k==='pad')return cfg.padVol;
-  if(k==='tb')return cfg.phTb==null?1:cfg.phTb;
   const t=song&&song.tracks.find(x=>x.role===k);return t?t.vol:0;
 }
 function setVol(k,v){
   v=Math.max(0,Math.min(dbMax(k)?2:1,v));
   if(k==='master'){cfg.masVol=v;applyMaster();saveCfg()}
-  else if(k==='tb'){cfg.phTb=v;saveCfg()}
   else if(k==='click'){cfg.clickVol=v;if(clickGain)clickGain.gain.value=v*2;saveCfg()}
   else if(k==='pad'){cfg.padVol=v;if(padTrack){padTrack.vol=v;applyTrackGain(padTrack)}saveCfg();padSave()}
   else{const t=song&&song.tracks.find(x=>x.role===k);if(t){t.vol=v;applyTrackGain(t);persist()}}
@@ -15066,7 +15099,7 @@ $('#cacheN').onchange=e=>{cfg.cacheN=+e.target.value;saveCfg();evict();setPreSta
 const LIMCURVE=(()=>{const n=2048,c=new Float32Array(n),k=.85;for(let i=0;i<n;i++){const x=i/(n-1)*2-1,a=Math.abs(x);c[i]=Math.sign(x)*(a<=k?a:k+(1-k)*Math.tanh((a-k)/(1-k)))}return c})();
 function applyMaster(){
   if(!ctx||!masterGain)return;
-  masterGain.gain.setTargetAtTime(cfg.masVol*(SYNC.duck?.35:1),ctx.currentTime,.05);
+  masterGain.gain.setTargetAtTime(cfg.masVol,ctx.currentTime,.05);
   shaper.curve=cfg.limiter?LIMCURVE:null;shaper.oversample=cfg.limiter?'2x':'none';
 }
 function applyEQ(){
@@ -15628,7 +15661,9 @@ async function chDrain(ch,lim){while(chOpen(ch)&&ch.bufferedAmount>lim)await sle
 function syncSend(o){try{if(chOpen(SYNC.dc))SYNC.dc.send(JSON.stringify(o))}catch(e){}}
 function cpSample(){
   try{
-    if(!ctx||ctx.state!=='running')return;
+    if(!ctx)return;
+    if(ctx.state!=='running'){SYNC.cpWas=false;return}
+    if(!SYNC.cpWas){SYNC.cpWas=true;SYNC.cpS=[];SYNC.cpOff=null;if(SYNC.cpT){clearInterval(SYNC.cpT);SYNC.cpT=null;cpStart()}}   // habis suspend jam ctx loncat: ukur ulang
     const o=ctx.getOutputTimestamp();
     if(o&&o.performanceTime>0&&o.contextTime>0){
       const a=SYNC.cpS||(SYNC.cpS=[]);a.push(o.performanceTime-o.contextTime*1000);if(a.length>16)a.shift();
@@ -15813,7 +15848,7 @@ async function syncMsg(d){
   }
   let m;try{m=JSON.parse(d)}catch(e){return}
   if(SYNC.role==='tab'){
-    if(m.t==='hi'){if(m.pid&&SYNC.gone)delete SYNC.gone[m.pid];syncHello(m.pid);if(TB.on)syncSend({...(m.pid?{to:m.pid}:{}),t:'tbs',on:1})}
+    if(m.t==='hi'){if(m.pid&&SYNC.gone)delete SYNC.gone[m.pid];syncHello(m.pid)}
     else if(m.t==='bye'){SYNC.gone=SYNC.gone||{};if(m.pid)SYNC.gone[m.pid]=1}
     else if(m.t==='ping')syncSend({...(m.pid?{to:m.pid}:{}),t:'pong',c:m.c,s:performance.now()});
     else if(m.t==='need')syncSendFiles(m.ids||[],m.pid);
@@ -15841,16 +15876,15 @@ async function syncMsg(d){
     if(r.left<=0)SYNC.rx=null;
     if(!SYNC.loaded){if(phoneLastReady())phoneApply()}else phoneAddReady();
   }
-  else if(m.t==='sel')phoneSel(m);
+  else if(m.t==='sel'){if(SYNC.pendPlay&&SYNC.pendPlay.song!==m.id)SYNC.pendPlay=null;phoneSel(m)}
   else if(m.t==='play')phonePlay(m);
-  else if(m.t==='pause'){if(P.playing)pause(m.fade,m.dur);P.pos=m.pos;ui()}
+  else if(m.t==='hb')phHb(m);
+  else if(m.t==='pause'){SYNC.pendPlay=null;if(P.playing)pause(m.fade,m.dur);P.pos=m.pos;ui()}
   else if(m.t==='pos'){if(!P.playing){P.pos=m.pos;ui()}}
   else if(m.t==='jx'){P.pend=null}
-  else if(m.t==='tbs'){SYNC.tbLast=performance.now();SYNC.tbOn=!!m.on;SYNC.duck=!!m.on;SYNC.tbT=0;try{applyMaster()}catch(e){}const b=$('#phTb');if(b)b.hidden=!m.on}
-  else if(m.t==='tb'){SYNC.tbLast=performance.now();phTb(m)}
   else if(m.t==='ct'){if(SYNC.testOn&&ctx){const T=perfToCtx(m.at-SYNC.off+(cfg.phOff||0));if(T>ctx.currentTime+.01)click(T,!!m.a,false)}}
   else if(m.t==='jump'){
-    if(P.playing&&song){const T=perfToCtx(m.at-SYNC.off+(cfg.phOff||0));P.pend={T:Math.max(T,ctx.currentTime+.03),target:m.target,sec:null}}
+    if(P.playing&&song){const T=perfToCtx(m.at-SYNC.off+(cfg.phOff||0)),Tn=isFinite(T)?Math.max(T,ctx.currentTime+.03):ctx.currentTime+.03;P.pend={T:Tn,target:m.target+(isFinite(T)?Tn-T:0),sec:null,sent:1}}
   }
 }
 
@@ -15863,17 +15897,27 @@ function phoneStat(txt,cls){
   e.textContent=base+(SYNC.ready&&SYNC.rtt<1e8?' · ping '+Math.round(SYNC.rtt)+' ms':'');
   $('#phDot').className=SYNC.ready?(SYNC.stCls==='bad'?'bad':'ok'):(SYNC.stCls||'');
 }
-let tbGain=null;
-function phTb(m){
-  if(!ctx||ctx.state!=='running'||!SYNC.tbOn)return;
-  const u=atob(m.d),n=u.length>>1,f=new Float32Array(n);
-  for(let i=0;i<n;i++){f[i]=(((u.charCodeAt(2*i+1)<<8)|u.charCodeAt(2*i))<<16>>16)/32768}
-  const b=ctx.createBuffer(1,n,16000);b.copyToChannel(f,0);
-  if(!tbGain){tbGain=ctx.createGain();tbGain.connect(ctx.destination)}
-  tbGain.gain.value=(cfg.phTb==null?1:cfg.phTb)*2;
-  const sr=ctx.createBufferSource();sr.buffer=b;sr.connect(tbGain);
-  let t=Math.max(SYNC.tbT||0,ctx.currentTime+.09);if(t>ctx.currentTime+.5)t=ctx.currentTime+.09;
-  sr.start(t);SYNC.tbT=t+b.duration;
+
+/* ----- anti drift: tab kirim posisi tiap 2 dtk, HP koreksi kalau meleset > 12 ms ----- */
+setInterval(()=>{
+  if(SYNC.role==='tab'&&P.playing&&song&&syncOn()&&SYNC.ready&&ctx&&ctx.state==='running'&&!P.pend)
+    syncSend({t:'hb',song:song.id,pos:posNow(),at:ctxToPerf(ctx.currentTime)});
+},2000);
+function phHb(m){
+  if(!P.playing||!song||song.id!==m.song||P.pend||P.loading||!ctx)return;
+  const now=performance.now();if(now<(SYNC.hbBlock||0))return;
+  const Tp=perfToCtx(m.at-SYNC.off+(cfg.phOff||0));
+  if(!isFinite(Tp)||!P.anchors.length||P.anchors[0].ctx>Tp)return;
+  let a=null;for(const q of P.anchors)if(q.ctx<=Tp)a=q;
+  const err=a.song+(Tp-a.ctx)-m.pos;SYNC.hbErr=err;
+  if(Math.abs(err)>1){SYNC.hbE=[];return}
+  const E=SYNC.hbE=(SYNC.hbE||[]).concat(err).slice(-3);
+  if(E.length<3||!E.every(e=>Math.abs(e)>.012&&Math.sign(e)===Math.sign(E[0])))return;
+  const A=P.anchors[P.anchors.length-1],base=Math.max(ctx.currentTime+.15,A.ctx);
+  const unit=barD(),k=Math.ceil((A.song+(base-A.ctx)-song.origin)/unit-1e-6),bs=song.origin+k*unit;
+  const T=A.ctx+(bs-A.song);
+  P.pend={T,target:m.pos+(T-Tp),sec:null,sent:1};
+  SYNC.hbE=[];SYNC.hbBlock=now+6000;SYNC.hbFix=(SYNC.hbFix||0)+1;
 }
 function phoneWant(){
   const m=SYNC.hello;if(!m||P.playing)return;
@@ -15894,6 +15938,7 @@ function phoneEnter(){
   document.body.classList.add('phone');
   cfg.auto=false;cfg.loop=false;cfg.metro=true;
   initAudio();try{ctx.resume()}catch(e){}
+  try{ctx.onstatechange=()=>{if(ctx.state==='running')phTryPlay()}}catch(e){}
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{P.wake=w}).catch(()=>{})}catch(e){}
   phoneStat('Tersambung ke tab, menunggu data','');
   phoneVols();closeModal();stopScan();
@@ -15971,21 +16016,38 @@ async function phoneSel(m){
   if(!P.playing){P.pos=m.pos||0;ui()}
   phoneVols();
 }
-async function phonePlay(m){
-  if(!song||song.id!==m.song||P.loading)return;
-  initAudio();await ctx.resume();
-  if(P.playing)pause(false);
-  let t0=perfToCtx(m.at-SYNC.off+(cfg.phOff||0)),start=m.start;
-  const now=ctx.currentTime;SYNC.dbg={at:m.at,off:SYNC.off,t0,now,pn:performance.now(),rtt:SYNC.rtt,n:SYNC.samp.length};
-  if(t0<now+.05){start+=now+.05-t0;t0=now+.05}
-  play({start,t0});
+function phonePlay(m){SYNC.pendPlay=m;phTryPlay()}
+async function phTryPlay(){
+  const m=SYNC.pendPlay;if(!m||SYNC.trying)return;
+  if(((performance.now()+SYNC.off-m.at)/1000)>12){SYNC.pendPlay=null;return}   // basi: tab sudah jalan jauh
+  SYNC.trying=true;
+  try{
+    initAudio();try{ctx.resume()}catch(e){}
+    if(ctx.state!=='running')return;                       // tunggu ketukan / statechange, jangan buang perintah
+    if(!song||song.id!==m.song){
+      if(!songs.some(x=>x.id===m.song)||P.loading)return;  // lagu belum siap: coba lagi di tick berikutnya
+      if(P.playing)pause(false);
+      await selectSong(m.song);
+      if(!song||song.id!==m.song)return;
+    }
+    if(P.loading||SYNC.pendPlay!==m)return;
+    SYNC.pendPlay=null;
+    if(P.playing)pause(false);
+    cpSample();
+    let t0=perfToCtx(m.at-SYNC.off+(cfg.phOff||0)),start=m.start;
+    const now=ctx.currentTime;
+    if(!isFinite(t0))t0=now+.15;
+    SYNC.dbg={at:m.at,off:SYNC.off,t0,now,pn:performance.now(),rtt:SYNC.rtt,n:SYNC.samp.length};
+    if(t0<now+.05){start+=now+.05-t0;t0=now+.05}
+    play({start,t0});
+  }finally{SYNC.trying=false}
 }
-const PH_STR=[['cue','Cue','#7b5cff'],['seq','Instrumen','#ff6a1a'],['vox','Vocal Guide','#ff5fa8'],['perc','Perc','#ffc233'],['click','Metronom','#2dd4a8'],['master','Master','#ffffff'],['tb','Talkback','#ff5a5a']];
+const PH_STR=[['cue','Cue','#7b5cff'],['seq','Instrumen','#ff6a1a'],['vox','Vocal Guide','#ff5fa8'],['perc','Perc','#ffc233'],['click','Metronom','#2dd4a8'],['master','Master','#ffffff']];
 const panLR=p=>[p<=0?1:1-p,p>=0?1:1+p];
 function phBuildMix(){
   const box=$('#phMix');box.innerHTML='';
   PH_STR.forEach(([k,n,c])=>{
-    const d=el('div','phStrip'+(k==='master'||k==='tb'?' mst':''));d.dataset.k=k;d.style.setProperty('--c',c);
+    const d=el('div','phStrip'+(k==='master'?' mst':''));d.dataset.k=k;d.style.setProperty('--c',c);
     d.innerHTML=`<div class="phNm"><b>${n}</b><span class="phDb">0.0</span></div><div class="phFd" data-phf="${k}"><i class="rail"></i><i class="fill"></i><i class="cap"></i></div><div class="phPan"><input type="range" min="-100" max="100" step="1" value="0" data-phpan="${k}" aria-label="Pan ${n}"><em>C</em></div><button class="phM" data-phm="${k}">M</button>`;
     box.append(d);
   });
@@ -16024,7 +16086,7 @@ function phSetMute(k){
 function phoneVols(){
   document.querySelectorAll('#phMix .phStrip').forEach(st=>{
     const k=st.dataset.k,t=trkOf(k),v=getVol(k)||0;
-    st.classList.toggle('off',k!=='master'&&k!=='click'&&k!=='tb'&&!t);
+    st.classList.toggle('off',k!=='master'&&k!=='click'&&!t);
     st.querySelector('.phFd').style.setProperty('--q',(1-vToP(v,dbMax(k))).toFixed(4));
     st.querySelector('.phDb').textContent=dbTxt(v);
     const pn=st.querySelector('[data-phpan]');
@@ -16041,8 +16103,9 @@ function phInitMix(){   // pasang pan dan mute click di HP setelah audio siap
 function phoneTick(){
   if(!document.body.classList.contains('phone'))return;
   {const n=performance.now();
+   if(SYNC.pendPlay)phTryPlay();
    if(SYNC.ready&&n-(SYNC.wantChk||0)>2500){SYNC.wantChk=n;try{phoneWant()}catch(e){}}
-   if(SYNC.tbOn&&n-(SYNC.tbLast||0)>1500){SYNC.tbOn=false;SYNC.duck=false;try{applyMaster()}catch(e){}const b=$('#phTb');if(b)b.hidden=true}}
+  }
   {const t=$('#phTap');if(t){const need=!ctx||ctx.state!=='running';if(t.hidden!==!need)t.hidden=!need}}
   if(!song)return;
   const pos=posNow(),bd=barD(),rel=pos-song.origin;
@@ -16139,7 +16202,6 @@ function syncPhoneWS(){
     c.onclose=()=>{
       if(SYNC.dc!==c)return;
       SYNC.ready=false;clearInterval(SYNC.tmr);phoneStat('Koneksi putus, menyambung lagi','bad');
-      SYNC.tbOn=false;SYNC.duck=false;try{applyMaster()}catch(e){}{const b=$('#phTb');if(b)b.hidden=true}
       try{f.close()}catch(e){}
       clearTimeout(SYNC.retry);SYNC.retry=setTimeout(go,1500);
     };
@@ -16158,7 +16220,7 @@ function syncPhoneWS(){
   go();
 }
 async function syncHubDialog(){
-  modal(`<h2>Sambung HP</h2><div class="stat" id="syMsg">Menyiapkan</div><div class="syQ"><div><b>Scan di HP</b><canvas id="syCv"></canvas></div></div><div class="stat" id="syIp"></div><div class="stat" id="syLive"></div><div class="tbBox"><b>Talkback</b><select id="tbDev"><option value="">Mic bawaan</option></select><div class="tbMeter"><i id="tbLv"></i></div><div class="mrow"><button id="tbTg">Nyalakan talkback</button><button id="tbKey">Tombol pedal</button></div><div class="stat" id="tbSt"></div></div><div class="mrow"><button id="syX" class="on">Tutup</button></div>`,()=>{$('#syX').onclick=closeModal;tbBind();tbUI()});
+  modal(`<h2>Sambung HP</h2><div class="stat" id="syMsg">Menyiapkan</div><div class="syQ"><div><b>Scan di HP</b><canvas id="syCv"></canvas></div></div><div class="stat" id="syIp"></div><div class="stat" id="syLive"></div><div class="mrow"><button id="syX" class="on">Tutup</button></div>`,()=>{$('#syX').onclick=closeModal});
   let info;
   try{info=(SYNC.role==='tab'&&SYNC.hubInfo&&chOpen(SYNC.dc))?SYNC.hubInfo:await syncHubStart()}
   catch(e){if($('#syMsg'))$('#syMsg').textContent='Server lokal gagal menyala: '+((e&&e.message)||e);return}
@@ -16174,73 +16236,6 @@ async function syncHubDialog(){
 }
 
 /* ----- dialog Sambung ----- */
-/* ----- talkback: mic di tab -> semua HP ----- */
-const TB={on:false,stream:null,lvl:0,mapping:false};
-async function tbDevices(){try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput')}catch(e){return[]}}
-function tbB64(pcm){let r='';const u=new Uint8Array(pcm.buffer);for(let i=0;i<u.length;i+=0x8000)r+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(r)}
-function tbClose(){
-  try{TB.stream&&TB.stream.getTracks().forEach(t=>t.stop())}catch(e){}
-  try{TB.proc&&TB.proc.disconnect()}catch(e){}try{TB.src&&TB.src.disconnect()}catch(e){}
-  TB.stream=TB.proc=TB.src=null;
-}
-async function tbOpen(){
-  if(TB.stream)return;
-  initAudio();await ctx.resume();
-  const a={echoCancellation:true,noiseSuppression:true,autoGainControl:false,channelCount:1};
-  if(cfg.tbDev)a.deviceId={exact:cfg.tbDev};
-  let st;
-  try{st=await navigator.mediaDevices.getUserMedia({audio:a})}
-  catch(e){if(cfg.tbDev){delete a.deviceId;st=await navigator.mediaDevices.getUserMedia({audio:a})}else throw e}
-  TB.stream=st;
-  const src=ctx.createMediaStreamSource(st),pr=ctx.createScriptProcessor(2048,1,1),z=ctx.createGain();z.gain.value=0;
-  src.connect(pr);pr.connect(z);z.connect(ctx.destination);TB.src=src;TB.proc=pr;
-  const ratio=ctx.sampleRate/16000;let buf=new Float32Array(0),pos=0;
-  pr.onaudioprocess=e=>{
-    const x=e.inputBuffer.getChannelData(0);let q=0;for(let i=0;i<x.length;i++)q+=x[i]*x[i];TB.lvl=Math.sqrt(q/x.length);
-    if(!TB.on||!syncOn()){buf=new Float32Array(0);pos=0;return}
-    const nb=new Float32Array(buf.length+x.length);nb.set(buf);nb.set(x,buf.length);buf=nb;
-    const out=[];while(pos+1<buf.length){const i=pos|0,f=pos-i;out.push(buf[i]*(1-f)+buf[i+1]*f);pos+=ratio}
-    const dr=Math.floor(pos);buf=buf.slice(dr);pos-=dr;
-    const pcm=new Int16Array(out.length);for(let i=0;i<out.length;i++){const v=Math.max(-1,Math.min(1,out[i]));pcm[i]=v<0?v*32768:v*32767}
-    syncSend({t:'tb',d:tbB64(pcm)});
-  };
-}
-async function tbSet(on){
-  if(on&&!syncOn())return;
-  if(on){
-    try{await tbOpen()}catch(e){TB.err='Mic gagal: '+((e&&e.message)||e);tbUI();return}
-    TB.err='';
-  }
-  TB.on=on;syncSend({t:'tbs',on:on?1:0});tbUI();
-}
-async function tbFill(){
-  const sel=$('#tbDev');if(!sel)return;
-  const ds=await tbDevices();
-  sel.innerHTML=(ds.length&&ds[0].label?'':'<option value="">Mic bawaan (izinkan dulu)</option>')+ds.map(d=>`<option value="${d.deviceId}">${d.label||'Mic'}</option>`).join('');
-  if(cfg.tbDev)sel.value=cfg.tbDev;
-}
-function tbUI(){
-  const f=$('#tbFab');
-  if(f){const show=syncOn()&&!document.body.classList.contains('phone');f.hidden=!show;f.classList.toggle('on',TB.on);f.textContent=TB.on?'Talkback NYALA':'Talkback'}
-  const g=$('#tbTg');if(g){g.classList.toggle('on',TB.on);g.textContent=TB.on?'Matikan talkback':'Nyalakan talkback'}
-  const k=$('#tbKey');if(k)k.textContent=TB.mapping?'Tekan tombol pedal...':'Tombol pedal: '+(cfg.tbKey||'belum diatur');
-  const st=$('#tbSt');if(st)st.textContent=TB.err||(TB.on?'Suara kamu terkirim ke semua HP. Volume lagu di HP turun sedikit selagi bicara.':'Mic standmic bisa dipakai lewat soundcard USB. Suara hanya ke HP, tidak ke output tab.');
-  const lv=$('#tbLv');if(lv)lv.style.width=Math.min(100,Math.round(TB.lvl*500))+'%';
-  if(!syncOn()&&(TB.on||TB.stream)){TB.on=false;tbClose()}
-}
-setInterval(tbUI,150);
-document.addEventListener('keydown',e=>{
-  if(TB.mapping){e.preventDefault();e.stopPropagation();TB.mapping=false;if(e.code!=='Escape')cfg.tbKey=e.code;else delete cfg.tbKey;saveCfg();tbUI();return}
-  if(cfg.tbKey&&e.code===cfg.tbKey&&!e.repeat&&syncOn()&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'')){e.preventDefault();e.stopPropagation();tbSet(!TB.on)}
-},true);
-function tbBind(){
-  const sel=$('#tbDev');if(!sel||sel.dataset.b)return;sel.dataset.b=1;
-  tbFill();
-  sel.onchange=async()=>{cfg.tbDev=sel.value||'';saveCfg();const was=TB.on;tbClose();if(was){try{await tbOpen()}catch(e){TB.err='Mic gagal: '+e.message}}tbUI()};
-  $('#tbTg').onclick=async()=>{await tbSet(!TB.on);tbFill()};
-  $('#tbKey').onclick=()=>{TB.mapping=true;tbUI()};
-}
-$('#tbFab').onclick=()=>tbSet(!TB.on);
 function syncCalTest(on){
   clearInterval(SYNC.ctT);SYNC.ctT=null;
   if(!on||SYNC.role!=='tab')return;
@@ -16762,6 +16757,35 @@ document.addEventListener('click',e=>{
   sp.addEventListener('pointerup',enter);
   document.addEventListener('keydown',e=>{if(!gone&&(e.key==='Enter'||e.key==='Escape'))enter()});
   setTimeout(enter,3700);
+})();
+
+/* ----- mode Editor/Perform: ingat mode, kunci layar, layar penuh ----- */
+(function(){
+  if(document.body.classList.contains('phone')||/[?&]p=1/.test(location.search))return;
+  const B=document.body;
+  const _st=setTab;
+  setTab=function(t){
+    if(B.classList.contains('perf-lock')&&t!=='perf')return;
+    _st(t);
+    if(t==='edit'||t==='perf'){cfg.mode=t;saveCfg()}
+    if(t!=='perf')B.classList.remove('perf-lock');
+  };
+  const lk=$('#perfLock');let tm=null;
+  function lockUI(){const on=B.classList.contains('perf-lock');lk.querySelector('span').textContent=on?'Terkunci':'Kunci';lk.title=on?'Tahan untuk membuka kunci':'Kunci layar Perform'}
+  lk.addEventListener('pointerdown',()=>{
+    if(!B.classList.contains('perf-lock')){B.classList.add('perf-lock');lockUI();lk.dataset.skip=1;return}
+    tm=setTimeout(()=>{tm=null;B.classList.remove('perf-lock');lockUI()},700);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>lk.addEventListener(ev,()=>{if(tm){clearTimeout(tm);tm=null}}));
+  lk.addEventListener('click',e=>e.preventDefault());
+  document.addEventListener('click',e=>{
+    if(!B.classList.contains('perf-lock'))return;
+    const b=e.target.closest('#tabs [data-tab]');
+    if(b&&b.dataset.tab!=='perf'){e.stopImmediatePropagation();e.preventDefault()}
+  },true);
+  $('#perfFs').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}};
+  lockUI();
+  if(cfg.mode==='perf')setTab('perf');
 })();
 </script>
 </body>
