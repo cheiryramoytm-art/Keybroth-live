@@ -84,10 +84,10 @@ textarea.inp{resize:none;line-height:1.35;display:block}
 #play{position:fixed;inset:0;background:#000;color:#fff;z-index:30;display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
 #play[hidden]{display:none}
 #play .pTitle{padding:2.2vh 2vw 0;font-weight:700;font-size:4.6vh;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:9vw}
-#play .pMain{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 4vw}
+#play .pMain{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 2vw}
 #play .grp{display:flex;flex-direction:column;align-items:center;max-width:100%}
 #play .pIdx{font-weight:800;font-size:4.4vh;margin-bottom:1.2vh;line-height:1}
-#play .pText{font-weight:800;text-align:center;line-height:1.18;text-wrap:balance;overflow-wrap:anywhere}
+#play .pText{font-weight:800;text-transform:uppercase;text-align:center;line-height:1.18;text-wrap:balance;overflow-wrap:anywhere}
 #play .pCue{font-style:italic;font-weight:700;color:var(--cue);text-align:center;margin-top:1.6vh;line-height:1.2;white-space:pre-line;text-wrap:balance}
 #play .pFoot{display:flex;justify-content:space-between;align-items:flex-end;padding:0 2vw 2vh;font-weight:800;font-size:6.2vh;line-height:1}
 #play .pFoot span{max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -165,9 +165,9 @@ function seed(){
     S('Last coda',o,'thankyou Jesus')];
   const song={id:uid(),title:"Ku ada s'bab anugrahMu",slides:slides()};
   const svc={id:uid(),name:'Contoh ibadah',date:'',pos:[0,0],items:[{id:uid(),type:'song',slot:'lagu doa buka',songId:song.id,title:song.title,slides:slides()}]};
-  return {v:1,songs:[song],services:[svc],set:{fs:100,lh:118,cue:'#ff6a1a',idx:true,next:true,tap:true,dots:true}};
+  return {v:1,songs:[song],services:[svc],set:{fs:100,lh:112,cue:'#ff6a1a',idx:true,next:true,tap:true,dots:true,wrap:true}};
 }
-let DB=(function(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.songs&&d.services){d.set=Object.assign({fs:100,lh:118,cue:'#ff6a1a',idx:true,next:true,tap:true,dots:true},d.set||{});return d}}catch(e){}return seed()})();
+let DB=(function(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.songs&&d.services){d.set=Object.assign({fs:100,lh:112,cue:'#ff6a1a',idx:true,next:true,tap:true,dots:true,wrap:true},d.set||{});return d}}catch(e){}return seed()})();
 let saveT;
 function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,200)}
 function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Gagal menyimpan (penyimpanan penuh?)')}}
@@ -290,6 +290,7 @@ function viewSettings(){
   <div class="set"><label>Ukuran lirik</label><input type="range" min="60" max="140" step="5" data-set="fs" value="${s.fs}"><em id="v-fs">${s.fs}%</em></div>
   <div class="set"><label>Jarak antar baris</label><input type="range" min="100" max="150" step="2" data-set="lh" value="${s.lh}"><em id="v-lh">${s.lh}%</em></div>
   <div class="set"><label>Warna catatan</label><div class="swatches" style="grid-column:2/4">${sw.map(c=>`<button data-a="cue-col" data-c="${c}" style="background:${c}" class="${s.cue===c?'on':''}"></button>`).join('')}</div></div>
+  <label class="tog"><span>Lirik sebesar mungkin (baris panjang boleh turun)</span><input type="checkbox" data-tog="wrap" ${s.wrap?'checked':''}></label>
   <label class="tog"><span>Tampilkan nomor slide (1-1, 1-2)</span><input type="checkbox" data-tog="idx" ${s.idx?'checked':''}></label>
   <label class="tog"><span>Tampilkan label bagian dan berikutnya</span><input type="checkbox" data-tog="next" ${s.next?'checked':''}></label>
   <label class="tog"><span>Garis kemajuan di bawah layar</span><input type="checkbox" data-tog="dots" ${s.dots?'checked':''}></label>
@@ -378,7 +379,7 @@ document.addEventListener('click',e=>{
   if(a==='cue-col'){DB.set.cue=b.dataset.c;save();return render()}
   if(a==='bk-copy'){const t=JSON.stringify(DB);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Cadangan disalin ('+Math.round(t.length/1024)+' KB)'),()=>{modal(`<h3>Cadangan</h3><p style="color:var(--dim);margin:0">Salin semua teks ini lalu simpan.</p><textarea class="inp" rows="8" readonly id="bkT">${esc(t)}</textarea><div class="acts"><button class="btn pri" data-a="mclose">Tutup</button></div>`,d=>{$('#bkT',d).select()})});return}
   if(a==='bk-paste')return modal(`<h3>Pulihkan dari teks</h3><p style="color:var(--dim);margin:0">Tempel teks cadangan. Data sekarang akan diganti.</p><textarea class="inp" rows="8" id="bkI" placeholder="tempel di sini"></textarea><div class="acts"><button class="btn" data-a="mclose">Batal</button><button class="btn pri" data-a="bk-go">Pulihkan</button></div>`);
-  if(a==='bk-go'){try{const d=JSON.parse($('#bkI').value);if(!d.songs||!d.services)throw 0;DB=d;DB.set=Object.assign({fs:100,lh:118,cue:'#ff6a1a',idx:true,next:true,tap:true,dots:true},DB.set||{});saveNow();closeModal();toast('Data dipulihkan');return render()}catch(e){return toast('Teks cadangan tidak valid')}}
+  if(a==='bk-go'){try{const d=JSON.parse($('#bkI').value);if(!d.songs||!d.services)throw 0;DB=d;DB.set=Object.assign({fs:100,lh:112,cue:'#ff6a1a',idx:true,next:true,tap:true,dots:true,wrap:true},DB.set||{});saveNow();closeModal();toast('Data dipulihkan');return render()}catch(e){return toast('Teks cadangan tidak valid')}}
   if(a==='bk-reset'){if(confirm('Ganti SEMUA data dengan contoh? Tidak bisa dibatalkan.')){DB=seed();saveNow();go('#/ibadah');render()}return}
   if(a==='mclose')return closeModal();
 });
@@ -462,13 +463,13 @@ function stopPlay(){
 }
 function fitSlide(){
   const f=PL.list[PL.i];if(!f)return;
-  const main=pEl.main,maxH=main.clientHeight-8,maxW=main.clientWidth-2*parseFloat(getComputedStyle(main).paddingLeft)-8,vh=innerHeight,scale=DB.set.fs/100;
+  const main=pEl.main,maxH=main.clientHeight-8,maxW=main.clientWidth-2*parseFloat(getComputedStyle(main).paddingLeft),vh=innerHeight,scale=DB.set.fs/100;
   pEl.text.style.lineHeight=(DB.set.lh/100).toFixed(2);
   const fits=px=>{pEl.text.style.fontSize=px+'px';pEl.cue.style.fontSize=Math.max(vh*.04,Math.min(vh*.075,px*.42))+'px';return pEl.grp.offsetHeight<=maxH&&pEl.grp.offsetWidth<=maxW+1};
-  const search=()=>{let lo=14,hi=Math.max(24,vh*.15*scale);if(fits(hi))return hi;for(let k=0;k<12;k++){const mid=(lo+hi)/2;if(fits(mid))lo=mid;else hi=mid}return lo};
+  const search=()=>{let lo=14,hi=Math.max(24,vh*.32*scale);if(fits(hi))return hi;for(let k=0;k<12;k++){const mid=(lo+hi)/2;if(fits(mid))lo=mid;else hi=mid}return lo};
   pEl.text.style.whiteSpace='pre-line';pEl.grp.style.maxWidth='100%';const wrapPx=search();
   pEl.text.style.whiteSpace='pre';pEl.grp.style.maxWidth='none';const flatPx=search();
-  if(flatPx>=wrapPx*.55){fits(flatPx)}else{pEl.text.style.whiteSpace='pre-line';pEl.grp.style.maxWidth='100%';fits(wrapPx)}
+  if(!DB.set.wrap||flatPx>=wrapPx*.82){fits(flatPx)}else{pEl.text.style.whiteSpace='pre-line';pEl.grp.style.maxWidth='100%';fits(wrapPx)}
 }
 function showSlide(){
   const f=PL.list[PL.i];if(!f)return;
