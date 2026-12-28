@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>KEYBROTH WL</title>
+<style>
+:root{--bg:#0b0b0d;--p1:#141418;--p2:#1c1c22;--p3:#26262e;--line:#2c2c35;--ink:#f5f5f7;--dim:#9b9ba8;--acc:#ff6a1a;--acc2:#ff8a47;--ok:#2fd08a;--red:#ff4d4d;--r:16px;--cue:#ff6a1a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Open Sans','Noto Sans','Roboto','Segoe UI',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+input,textarea,select{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{display:flex;height:100%}
+/* rail */
+#rail{width:96px;flex:none;background:var(--p1);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:14px 8px;gap:8px}
+#rail .logo{font-weight:800;font-size:15px;letter-spacing:.06em;margin:4px 0 12px;text-align:center;line-height:1.1}
+#rail .logo b{color:var(--acc);display:block;font-size:22px}
+#rail button{width:100%;border:0;background:transparent;border-radius:14px;padding:12px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--dim)}
+#rail button svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#rail button.on{background:var(--p3);color:var(--ink)}
+#rail button.on svg{stroke:var(--acc)}
+#main{flex:1;min-width:0;overflow-y:auto;padding:26px 34px 70px;-webkit-overflow-scrolling:touch}
+h1{font-size:28px;margin:0;font-weight:800;letter-spacing:-.01em}
+h2{font-size:13px;margin:26px 0 10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.hd{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.hd .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--p2);border-radius:12px;padding:11px 16px;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.btn:active{background:var(--p3)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0b00;font-weight:800}
+.btn.pri:active{background:var(--acc2)}
+.btn.sm{padding:6px 11px;min-height:38px;font-size:14px;border-radius:10px}
+.btn.ghost{background:transparent}
+.btn.red{color:var(--red)}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.inp{width:100%;background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;min-height:46px;outline:none}
+.inp:focus{border-color:var(--acc)}
+textarea.inp{resize:none;line-height:1.35;display:block}
+.titleInp{font-size:26px;font-weight:800;background:transparent;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:6px 2px;flex:1;min-width:200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--p1);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card.click:active{background:var(--p2)}
+.card .t{font-weight:700;font-size:18px;margin-bottom:4px}
+.card .m{color:var(--dim);font-size:14px}
+.empty{color:var(--dim);text-align:center;padding:44px 10px;border:1px dashed var(--line);border-radius:var(--r)}
+.row{display:flex;align-items:center;gap:12px;background:var(--p1);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
+.row .no{width:38px;height:38px;border-radius:12px;background:var(--p3);display:grid;place-items:center;font-weight:800;flex:none}
+.row .mid{flex:1;min-width:0}
+.row .slot{background:transparent;border:0;border-bottom:1px dashed var(--line);color:var(--acc);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:2px 0;width:100%;max-width:280px;outline:none}
+.row .ttl{font-size:19px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .acts{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--p2);border-radius:999px;padding:7px 13px;font-size:14px}
+.big{width:100%;min-height:64px;font-size:20px;border-radius:18px;justify-content:center;margin:6px 0 18px}
+/* slide editor */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px}
+.sc{background:var(--p1);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.sc .top{display:flex;align-items:center;gap:8px}
+.sc .num{font-weight:800;color:var(--dim);min-width:34px}
+.sc .lab{flex:1;min-width:0;font-weight:700;padding:8px 12px;min-height:40px}
+.sc .cue{color:var(--acc);font-style:italic;font-weight:600;border-color:#4a2a14}
+.sc .nx{font-size:13px;color:var(--dim)}
+.sc .nx input{margin-top:4px;padding:7px 10px;min-height:38px;font-size:14px}
+.sc .bar{display:flex;gap:6px;flex-wrap:wrap}
+/* modal */
+.scrim{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:50;padding:20px}
+.modal{background:var(--p1);border:1px solid var(--line);border-radius:20px;padding:22px;width:min(640px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.modal h3{margin:0;font-size:20px}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.pick{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.pick .row{margin:0;cursor:pointer}
+.lbl{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:10px}
+.lbl select{background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:var(--p3);border:1px solid var(--line);padding:12px 20px;border-radius:14px;z-index:99;font-weight:600}
+.set{display:grid;grid-template-columns:200px 1fr 70px;gap:14px;align-items:center;margin-bottom:14px;max-width:720px}
+.set input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
+.set em{font-style:normal;color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
+.tog{display:flex;align-items:center;justify-content:space-between;max-width:720px;background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.tog input{width:26px;height:26px;accent-color:var(--acc)}
+.swatches{display:flex;gap:10px}
+.swatches button{width:40px;height:40px;border-radius:50%;border:3px solid transparent}
+.swatches button.on{border-color:#fff}
+/* ====== PERFORM ====== */
+#play{position:fixed;inset:0;background:#000;color:#fff;z-index:30;display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
+#play[hidden]{display:none}
+#play .pTitle{padding:2.2vh 2vw 0;font-weight:700;font-size:4.6vh;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:9vw}
+#play .pMain{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 4vw}
+#play .grp{display:flex;flex-direction:column;align-items:center;max-width:100%}
+#play .pIdx{font-weight:800;font-size:4.4vh;margin-bottom:1.2vh;line-height:1}
+#play .pText{font-weight:800;text-align:center;line-height:1.18;text-wrap:balance;overflow-wrap:anywhere}
+#play .pCue{font-style:italic;font-weight:700;color:var(--cue);text-align:center;margin-top:1.6vh;line-height:1.2;white-space:pre-line;text-wrap:balance}
+#play .pFoot{display:flex;justify-content:space-between;align-items:flex-end;padding:0 2vw 2vh;font-weight:800;font-size:6.2vh;line-height:1}
+#play .pFoot span{max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#play .pFoot .pR{text-align:right}
+#play .pMenu{position:absolute;top:1.2vh;right:1.2vw;width:7vh;height:7vh;min-width:44px;min-height:44px;border-radius:50%;border:0;background:#ffffff14;color:#fff;font-size:3.4vh;display:grid;place-items:center}
+#play .pMenu:active{background:#ffffff30}
+#play .pDots{position:absolute;left:0;right:0;bottom:0;height:.7vh;display:flex;gap:2px;padding:0}
+#play .pDots i{flex:1;background:#ffffff18}
+#play .pDots i.on{background:var(--acc)}
+#drawer{position:absolute;top:0;right:0;bottom:0;width:min(440px,92vw);background:#101014;border-left:1px solid var(--line);z-index:5;display:flex;flex-direction:column;padding:16px;gap:12px;overflow:auto;font-size:16px}
+#drawer[hidden]{display:none}
+#drawer .dl{display:flex;flex-direction:column;gap:6px}
+#drawer .di{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:8px;font-weight:700}
+#drawer .ds{display:flex;gap:6px;flex-wrap:wrap}
+#drawer .ds button{min-width:52px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--p2);font-weight:700}
+#drawer .ds button.on{background:var(--acc);border-color:var(--acc);color:#1a0b00}
+#drawer .ds button.cur{outline:2px solid #fff}
+@media (max-width:760px){#rail{width:68px}#main{padding:18px 16px 60px}.sgrid{grid-template-columns:1fr}.set{grid-template-columns:1fr 70px}.set label{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="rail"></nav>
+  <main id="main"></main>
+</div>
+<div id="play" hidden>
+  <div class="pTitle" id="pTitle"></div>
+  <button class="pMenu" id="pMenu" aria-label="Menu">&#9776;</button>
+  <div class="pMain" id="pMain"><div class="grp" id="pGrp"><div class="pIdx" id="pIdx"></div><div class="pText" id="pText"></div><div class="pCue" id="pCue"></div></div></div>
+  <div class="pFoot"><span class="pL" id="pL"></span><span class="pR" id="pR"></span></div>
+  <div class="pDots" id="pDots"></div>
+  <div id="drawer" hidden></div>
+</div>
+<script>
+'use strict';
+/* ================= util ================= */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='kbwl.v1';
+const SLOTS=['doa buka','pujian cepat','pujian bergilir','persembahan','lagu firman','penyembahan','berkat','lagu pengagungan','lagu slow','lagu penutup'];
+const LABELS=['Intro','Verse','Verse 1','Verse 2','Verse 3','Pre-chorus','Chorus','Calm chorus','Last chorus','Bridge','Interlude','Coda','Last coda','Outro','Ending','Tag'];
+const ICON={
+  ibadah:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+  lagu:'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
+  set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4.4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>',
+  play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
+  up:'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+  dup:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+  del:'<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
+  edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  cut:'<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/></svg>',
+  join:'<svg viewBox="0 0 24 24"><path d="M12 4v7M12 20v-7M8 8l4 4 4-4M8 16l4-4 4 4"/></svg>'
+};
+const ic=n=>ICON[n]||'';
+
+/* ================= data ================= */
+function seed(){
+  const S=(label,text,cue)=>({id:uid(),label,text,cue:cue||'',next:''});
+  const v="Ku ada s'bab anugrahMu\nKu ada karna kasihMu\nTuhan Yesus ku bert'rima kasih\nBuat kasih rahmatMu";
+  const c="T'rima kasih Yesus\nYesus t'rima kasih\nHanya anugrahMu buat hidupku sekarang\nKu kan memujiMu selamanya";
+  const e="Thank you Jesus, Jesus, Jesus\nThank you Jesus\nIt's only by your grace, that I could live today\nForever I will praise Your name";
+  const o="It's only by your grace, that I could live today\nForever I will praise Your name";
+  const slides=()=>[
+    S('Verse',v,'mari jemaat Tuhan kita angkat pujian ini bersama'),
+    S('Verse',v,'ini ungkapan syukur kami Tuhan'),
+    S('Chorus',c,'mari Jemaat Tuhan sambil berdiri mengucap syukur'),
+    S('Chorus',c,'jemaat saja katakan'),
+    S('Calm chorus',c,'thankyou Jesus'),
+    S('Last chorus',e,'thankyou Jesus'),
+    S('Coda',o,''),
+    S('Last coda',o,'thankyou Jesus')];
+  const song={id:uid(),title:"Ku ada s'bab anugrahMu",slides:slides()};
+  const svc={id:uid(),name:'Contoh ibadah',date:'',pos:[0,0],items:[{id:uid(),type:'song',slot:'lagu doa buka',songId:song.id,title:song.title,slides:slides()}]};
+  return {v:1,songs:[song],services:[svc],set:{fs:100,lh:118,cue:'#ff6a1a',idx:true,next:true,tap:true,dots:true}};
+}
+let DB=(function(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.songs&&d.services){d.set=Object.assign({fs:100,lh:118,cue:'#ff6a1a',idx:true,next:true,tap:true,dots:true},d.set||{});return d}}catch(e){}return seed()})();
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,200)}
+function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Gagal menyimpan (penyimpanan penuh?)')}}
+window.addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+const song=id=>DB.songs.find(s=>s.id===id);
+const svc=id=>DB.services.find(s=>s.id===id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const newSlide=(label,text)=>({id:uid(),label:label||'',text:text||'',cue:'',next:''});
+const cloneSlides=a=>a.map(s=>Object.assign(clone(s),{id:uid()}));
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+
+/* ================= parse lirik ================= */
+const HEAD=/^[\[\(\{]?\s*(intro|verse|ayat|bait|pre[\s-]?chorus|chorus|reff?|refrain|bridge|interlude|instrumental|tag|coda|outro|ending)\s*(\d+)?\s*[\]\)\}]?\s*:?$/i;
+function canon(w){w=w.toLowerCase();if(/^(verse|ayat|bait)$/.test(w))return 'Verse';if(/^pre/.test(w))return 'Pre-chorus';if(/^(chorus|ref|reff|refrain)$/.test(w))return 'Chorus';return w[0].toUpperCase()+w.slice(1)}
+function chunk(lines,n){const k=Math.max(1,Math.ceil(lines.length/n)),sz=Math.ceil(lines.length/k),out=[];for(let i=0;i<lines.length;i+=sz)out.push(lines.slice(i,i+sz));return out}
+function parseLyrics(raw,per){
+  const lines=String(raw).replace(/\r/g,'').split('\n');
+  const blocks=[];let cur=null,pend=null;
+  const push=()=>{if(cur&&cur.lines.length)blocks.push(cur);cur=null};
+  for(const ln of lines){
+    const t=ln.trim();
+    if(!t){push();continue}
+    const m=t.match(HEAD);
+    if(m){push();pend=canon(m[1])+(m[2]?' '+m[2]:'');continue}
+    if(!cur){cur={label:pend,lines:[]};pend=null}
+    cur.lines.push(t);
+  }
+  push();
+  const key=b=>b.lines.join(' ').toLowerCase().replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ');
+  const cnt={};blocks.forEach(b=>{const k=key(b);cnt[k]=(cnt[k]||0)+1});
+  let vn=0;
+  blocks.forEach(b=>{if(b.label)return;b.label=cnt[key(b)]>1?'Chorus':'Verse '+(++vn)});
+  const out=[];
+  blocks.forEach(b=>chunk(b.lines,per).forEach(c=>out.push(newSlide(b.label,c.join('\n')))));
+  return out;
+}
+
+/* ================= perform list ================= */
+function itemTitle(it,ii){return (ii+1)+'. '+(it.slot?it.slot+': ':'')+(it.title||'(tanpa judul)')}
+function flatten(items){
+  const out=[];
+  items.forEach((it,ii)=>it.slides.forEach((sl,si)=>out.push({ii,si,it,sl,no:(ii+1)+'-'+(si+1)})));
+  out.forEach((f,k)=>{
+    const nx=out[k+1];
+    f.next=f.sl.next?f.sl.next:!nx?'end':(nx.ii===f.ii?nx.sl.label:('\u2192 '+(nx.it.slot||nx.it.title||'berikutnya')));
+  });
+  return out;
+}
+
+/* ================= router ================= */
+let modalOpen=null;
+function route(){const h=location.hash.replace(/^#\/?/,'').split('/');return {p:h[0]||'ibadah',a:h[1],b:h[2],c:h[3]}}
+function go(h){location.hash=h}
+window.addEventListener('hashchange',render);
+window.addEventListener('popstate',()=>{if(modalOpen){closeModal(true)}});
+function ctxEdit(r){
+  if(r.p==='lagu'&&r.a){const s=song(r.a);return s?{obj:s,kind:'song',back:'#/lagu'}:null}
+  if(r.p==='item'&&r.a&&r.b){const v=svc(r.a);const it=v&&v.items.find(x=>x.id===r.b);return it?{obj:it,kind:'item',svc:v,back:'#/ibadah/'+v.id}:null}
+  return null;
+}
+function render(){
+  const r=route();
+  if(r.p==='play'){startPlayFromRoute(r);return}
+  stopPlay();
+  const y=$('#main').scrollTop;
+  const tab=r.p==='lagu'?'lagu':r.p==='set'?'set':'ibadah';
+  $('#rail').innerHTML='<div class="logo">KEYBROTH<b>WL</b></div>'+[['ibadah','Ibadah','ibadah'],['lagu','Lagu','lagu'],['set','Setelan','set']].map(([k,t,i])=>`<button data-a="nav" data-k="${k}" class="${tab===k?'on':''}">${ic(i)}<span>${t}</span></button>`).join('');
+  let h='';
+  if(r.p==='ibadah'&&r.a)h=viewService(svc(r.a));
+  else if(r.p==='ibadah')h=viewServices();
+  else if(r.p==='lagu'&&!r.a)h=viewSongs();
+  else if(r.p==='set')h=viewSettings();
+  else{const c=ctxEdit(r);h=c?viewEditor(c):'<div class="empty">Data tidak ditemukan.</div>'}
+  $('#main').innerHTML=h;
+  $$('#main textarea[data-in="text"]').forEach(autosize);
+  $('#main').scrollTop=y;
+}
+function autosize(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
+
+/* ================= views ================= */
+function viewServices(){
+  const cards=DB.services.map(s=>{const n=s.items.reduce((a,i)=>a+i.slides.length,0);return `<div class="card click" data-a="svc-open" data-id="${s.id}"><div class="t">${esc(s.name||'Tanpa nama')}</div><div class="m">${s.date?esc(s.date)+' · ':''}${s.items.length} item · ${n} slide</div><div class="chips" style="margin-top:12px"><button class="btn sm" data-a="svc-play" data-id="${s.id}">${ic('play')}Mulai</button><button class="btn sm" data-a="svc-dup" data-id="${s.id}">${ic('dup')}Duplikat</button><button class="btn sm red" data-a="svc-del" data-id="${s.id}">${ic('del')}</button></div></div>`}).join('');
+  return `<div class="hd"><h1>Ibadah</h1><span class="sp"></span><button class="btn pri" data-a="svc-new">${ic('plus')}Ibadah baru</button></div>${cards?`<div class="grid">${cards}</div>`:'<div class="empty">Belum ada ibadah. Buat satu untuk mulai menyusun urutan lagu.</div>'}`;
+}
+function viewService(v){
+  if(!v)return '<div class="empty">Ibadah tidak ditemukan.</div>';
+  const rows=v.items.map((it,i)=>`<div class="row" data-id="${it.id}"><div class="no">${i+1}</div><div class="mid"><input class="slot" list="slots" data-in="slot" data-id="${it.id}" value="${esc(it.slot)}" placeholder="bagian ibadah (mis. doa buka)"><div class="ttl">${it.type==='note'?'\u270E ':''}${esc(it.title||'(tanpa judul)')}</div><div class="m" style="color:var(--dim);font-size:13px">${it.slides.length} slide</div></div><div class="acts"><button class="btn sm" data-a="item-play" data-id="${it.id}">${ic('play')}</button><button class="btn sm" data-a="item-edit" data-id="${it.id}">${ic('edit')}Slide</button><button class="btn sm" data-a="item-up" data-id="${it.id}">${ic('up')}</button><button class="btn sm" data-a="item-down" data-id="${it.id}">${ic('down')}</button><button class="btn sm" data-a="item-dup" data-id="${it.id}">${ic('dup')}</button><button class="btn sm red" data-a="item-del" data-id="${it.id}">${ic('del')}</button></div></div>`).join('');
+  return `<div class="hd"><button class="btn" data-a="go" data-h="#/ibadah">${ic('back')}</button><input class="inp titleInp" data-in="svcname" value="${esc(v.name)}" placeholder="Nama ibadah"><input class="inp" type="date" style="width:190px" data-in="svcdate" value="${esc(v.date)}"></div>
+  <button class="btn pri big" data-a="svc-play" data-id="${v.id}">${ic('play')}Mulai (baca di layar)</button>
+  <datalist id="slots">${SLOTS.map(s=>`<option value="${s}">`).join('')}</datalist>
+  ${rows||'<div class="empty">Belum ada item. Tambah lagu atau catatan di bawah.</div>'}
+  <div class="chips" style="margin-top:14px"><button class="btn pri" data-a="item-addsong">${ic('plus')}Lagu</button><button class="btn" data-a="item-addnote">${ic('plus')}Catatan (doa, ajakan, dll)</button></div>`;
+}
+function viewSongs(){
+  const q=(viewSongs.q||'').toLowerCase();
+  const list=DB.songs.filter(s=>s.title.toLowerCase().includes(q)).sort((a,b)=>a.title.localeCompare(b.title));
+  return `<div class="hd"><h1>Lagu</h1><span class="sp"></span><button class="btn pri" data-a="song-new">${ic('plus')}Lagu baru</button></div>
+  <input class="inp" data-in="songq" placeholder="Cari lagu" value="${esc(viewSongs.q||'')}" style="margin-bottom:16px">
+  ${list.map(s=>`<div class="row"><div class="mid"><div class="ttl">${esc(s.title||'(tanpa judul)')}</div><div class="m" style="color:var(--dim);font-size:13px">${s.slides.length} slide</div></div><div class="acts"><button class="btn sm" data-a="song-play" data-id="${s.id}">${ic('play')}</button><button class="btn sm" data-a="song-edit" data-id="${s.id}">${ic('edit')}Edit</button><button class="btn sm" data-a="song-dup" data-id="${s.id}">${ic('dup')}</button><button class="btn sm red" data-a="song-del" data-id="${s.id}">${ic('del')}</button></div></div>`).join('')||'<div class="empty">Belum ada lagu.</div>'}`;
+}
+function viewEditor(c){
+  const o=c.obj,sl=o.slides;
+  const cards=sl.map((s,i)=>{
+    const nxt=sl[i+1]?sl[i+1].label:'end';
+    return `<div class="sc" data-i="${i}"><div class="top"><span class="num">${i+1}</span><input class="inp lab" list="labels" data-in="label" data-i="${i}" value="${esc(s.label)}" placeholder="Bagian (Verse, Chorus...)"><button class="btn sm" data-a="s-up" data-i="${i}">${ic('up')}</button><button class="btn sm" data-a="s-down" data-i="${i}">${ic('down')}</button><button class="btn sm" data-a="s-dup" data-i="${i}">${ic('dup')}</button><button class="btn sm red" data-a="s-del" data-i="${i}">${ic('del')}</button></div>
+    <textarea class="inp" data-in="text" data-i="${i}" id="ta${i}" rows="3" placeholder="Lirik">${esc(s.text)}</textarea>
+    <input class="inp cue" data-in="cue" data-i="${i}" value="${esc(s.cue)}" placeholder="Catatan WL (oranye), mis. mari jemaat berdiri">
+    <div class="bar"><button class="btn sm" data-a="s-split" data-i="${i}">${ic('cut')}Pisah di kursor</button><button class="btn sm" data-a="s-join" data-i="${i}">${ic('join')}Gabung ke bawah</button><button class="btn sm" data-a="s-add" data-i="${i}">${ic('plus')}Slide kosong di bawah</button></div>
+    <div class="nx">Berikutnya (otomatis: <b>${esc(nxt||'-')}</b>)<input class="inp" data-in="next" data-i="${i}" value="${esc(s.next)}" placeholder="isi hanya kalau mau beda"></div></div>`}).join('');
+  const isItem=c.kind==='item';
+  return `<div class="hd"><button class="btn" data-a="go" data-h="${c.back}">${ic('back')}</button><input class="inp titleInp" data-in="title" value="${esc(o.title)}" placeholder="${isItem&&o.type==='note'?'Judul catatan':'Judul lagu'}"></div>
+  <div class="chips" style="margin-bottom:18px"><button class="btn pri" data-a="paste">${ic('plus')}Tempel lirik &amp; bagi otomatis</button><button class="btn" data-a="s-new">${ic('plus')}Slide kosong</button><button class="btn" data-a="ed-play">${ic('play')}Lihat tampilan</button>${isItem&&o.type==='song'?`<button class="btn" data-a="item-tolib">Simpan ke library lagu</button><button class="btn" data-a="item-fromlib">Ambil ulang dari library</button>`:''}</div>
+  <datalist id="labels">${LABELS.map(s=>`<option value="${s}">`).join('')}</datalist>
+  ${cards?`<div class="sgrid">${cards}</div>`:'<div class="empty">Belum ada slide. Tempel lirik di atas, atau tambah slide kosong.</div>'}`;
+}
+function viewSettings(){
+  const s=DB.set,sw=['#ff6a1a','#ffd23f','#3ddc97','#4cc9f0','#ff5d8f','#ffffff'];
+  return `<div class="hd"><h1>Setelan</h1></div>
+  <h2>Tampilan baca</h2>
+  <div class="set"><label>Ukuran lirik</label><input type="range" min="60" max="140" step="5" data-set="fs" value="${s.fs}"><em id="v-fs">${s.fs}%</em></div>
+  <div class="set"><label>Jarak antar baris</label><input type="range" min="100" max="150" step="2" data-set="lh" value="${s.lh}"><em id="v-lh">${s.lh}%</em></div>
+  <div class="set"><label>Warna catatan</label><div class="swatches" style="grid-column:2/4">${sw.map(c=>`<button data-a="cue-col" data-c="${c}" style="background:${c}" class="${s.cue===c?'on':''}"></button>`).join('')}</div></div>
+  <label class="tog"><span>Tampilkan nomor slide (1-1, 1-2)</span><input type="checkbox" data-tog="idx" ${s.idx?'checked':''}></label>
+  <label class="tog"><span>Tampilkan label bagian dan berikutnya</span><input type="checkbox" data-tog="next" ${s.next?'checked':''}></label>
+  <label class="tog"><span>Garis kemajuan di bawah layar</span><input type="checkbox" data-tog="dots" ${s.dots?'checked':''}></label>
+  <label class="tog"><span>Ketuk layar untuk maju (kiri = mundur)</span><input type="checkbox" data-tog="tap" ${s.tap?'checked':''}></label>
+  <h2>Cadangan data</h2>
+  <div class="chips"><button class="btn" data-a="bk-copy">Salin cadangan</button><button class="btn" data-a="bk-paste">Pulihkan dari teks</button><button class="btn red" data-a="bk-reset">Kembalikan contoh</button></div>
+  <p style="color:var(--dim);max-width:720px;line-height:1.5">Data tersimpan di tablet ini. Update aplikasi tidak menghapusnya. Untuk jaga-jaga, salin cadangan lalu simpan teksnya di catatan atau kirim ke WhatsApp sendiri.</p>`;
+}
+
+/* ================= modal ================= */
+function modal(html,mount){
+  closeModal(true);
+  const d=document.createElement('div');d.className='scrim';d.innerHTML=`<div class="modal">${html}</div>`;
+  d.addEventListener('pointerdown',e=>{if(e.target===d)closeModal()});
+  document.body.appendChild(d);modalOpen=d;
+  history.pushState({m:1},'');
+  if(mount)mount(d);
+  return d;
+}
+function closeModal(fromPop){
+  if(!modalOpen)return;modalOpen.remove();modalOpen=null;
+  if(!fromPop&&history.state&&history.state.m)history.back();
+}
+
+/* ================= aksi ================= */
+function curCtx(){return ctxEdit(route())}
+function mutate(fn){fn();save();render()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  if(b.closest('#play'))return;
+  const a=b.dataset.a,id=b.dataset.id,i=+b.dataset.i;
+  e.stopPropagation();
+  if(a==='nav')return go('#/'+b.dataset.k);
+  if(a==='go')return go(b.dataset.h);
+  /* ibadah */
+  if(a==='svc-new'){const v={id:uid(),name:'Ibadah '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short'}),date:'',pos:[0,0],items:[]};DB.services.unshift(v);save();return go('#/ibadah/'+v.id)}
+  if(a==='svc-open')return go('#/ibadah/'+id);
+  if(a==='svc-play')return go('#/play/'+id+'/0/0');
+  if(a==='svc-dup'){const v=svc(id),n=clone(v);n.id=uid();n.name+=' (salinan)';n.items.forEach(it=>{it.id=uid();it.slides=cloneSlides(it.slides)});DB.services.splice(DB.services.indexOf(v),0,n);return mutate(()=>{})}
+  if(a==='svc-del'){if(confirm('Hapus ibadah ini?'))DB.services=DB.services.filter(s=>s.id!==id);return mutate(()=>{})}
+  const r=route();const v=r.p==='ibadah'&&r.a?svc(r.a):null;
+  if(v){
+    const k=v.items.findIndex(x=>x.id===id);
+    if(a==='item-up'&&k>0)return mutate(()=>{[v.items[k-1],v.items[k]]=[v.items[k],v.items[k-1]]});
+    if(a==='item-down'&&k>=0&&k<v.items.length-1)return mutate(()=>{[v.items[k+1],v.items[k]]=[v.items[k],v.items[k+1]]});
+    if(a==='item-dup'&&k>=0)return mutate(()=>{const n=clone(v.items[k]);n.id=uid();n.slides=cloneSlides(n.slides);v.items.splice(k+1,0,n)});
+    if(a==='item-del'&&k>=0){if(confirm('Hapus item ini dari ibadah?'))v.items.splice(k,1);return mutate(()=>{})}
+    if(a==='item-edit')return go('#/item/'+v.id+'/'+id);
+    if(a==='item-play')return go('#/play/'+v.id+'/'+k+'/0');
+    if(a==='item-addsong')return pickSong(v);
+    if(a==='item-addnote'){const it={id:uid(),type:'note',slot:'',songId:null,title:'Catatan',slides:[newSlide('','')]};v.items.push(it);save();return go('#/item/'+v.id+'/'+it.id)}
+  }
+  /* lagu */
+  if(a==='song-new'){const s={id:uid(),title:'',slides:[]};DB.songs.push(s);save();go('#/lagu/'+s.id);setTimeout(openPaste,60);return}
+  if(a==='song-edit')return go('#/lagu/'+id);
+  if(a==='song-play')return go('#/play/song:'+id+'/0/0');
+  if(a==='song-dup'){const s=song(id),n=clone(s);n.id=uid();n.title+=' (salinan)';n.slides=cloneSlides(n.slides);DB.songs.push(n);return mutate(()=>{})}
+  if(a==='song-del'){if(confirm('Hapus lagu dari library? (ibadah yang sudah memakainya tidak berubah)'))DB.songs=DB.songs.filter(s=>s.id!==id);return mutate(()=>{})}
+  /* editor slide */
+  const c=curCtx();
+  if(c){
+    const sl=c.obj.slides;
+    if(a==='paste')return openPaste();
+    if(a==='s-new')return mutate(()=>sl.push(newSlide('','')));
+    if(a==='s-add')return mutate(()=>sl.splice(i+1,0,newSlide('','')));
+    if(a==='s-up'&&i>0)return mutate(()=>{[sl[i-1],sl[i]]=[sl[i],sl[i-1]]});
+    if(a==='s-down'&&i<sl.length-1)return mutate(()=>{[sl[i+1],sl[i]]=[sl[i],sl[i+1]]});
+    if(a==='s-dup')return mutate(()=>{const n=clone(sl[i]);n.id=uid();sl.splice(i+1,0,n)});
+    if(a==='s-del'){if(!sl[i].text.trim()||confirm('Hapus slide ini?'))sl.splice(i,1);return mutate(()=>{})}
+    if(a==='s-split'){
+      const ta=$('#ta'+i);const pos=ta?ta.selectionStart:0,t=sl[i].text;
+      const before=t.slice(0,pos).replace(/\s+$/,''),after=t.slice(pos).replace(/^\s+/,'');
+      if(!before||!after)return toast('Taruh kursor di antara baris dulu');
+      return mutate(()=>{sl[i].text=before;const n=newSlide(sl[i].label,after);sl.splice(i+1,0,n)});
+    }
+    if(a==='s-join'){if(i>=sl.length-1)return;return mutate(()=>{sl[i].text=(sl[i].text.trim()+'\n'+sl[i+1].text.trim()).trim();if(!sl[i].cue)sl[i].cue=sl[i+1].cue;sl.splice(i+1,1)})}
+    if(a==='ed-play'){saveNow();return go(c.kind==='song'?'#/play/song:'+c.obj.id+'/0/0':'#/play/item:'+c.svc.id+':'+c.obj.id+'/0/0')}
+    if(a==='item-tolib'){
+      const it=c.obj;let s=it.songId&&song(it.songId);
+      if(s){if(!confirm('Timpa lagu "'+s.title+'" di library dengan slide ini?'))return;s.slides=cloneSlides(it.slides);s.title=it.title}
+      else{s={id:uid(),title:it.title,slides:cloneSlides(it.slides)};DB.songs.push(s);it.songId=s.id}
+      save();return toast('Tersimpan ke library')}
+    if(a==='item-fromlib'){const s=c.obj.songId&&song(c.obj.songId);if(!s)return toast('Lagu ini belum ada di library');if(confirm('Ganti semua slide dengan versi library? Catatan oranye yang belum disimpan ke library ikut hilang.'))return mutate(()=>{c.obj.slides=cloneSlides(s.slides)})}
+  }
+  /* setelan */
+  if(a==='cue-col'){DB.set.cue=b.dataset.c;save();return render()}
+  if(a==='bk-copy'){const t=JSON.stringify(DB);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Cadangan disalin ('+Math.round(t.length/1024)+' KB)'),()=>{modal(`<h3>Cadangan</h3><p style="color:var(--dim);margin:0">Salin semua teks ini lalu simpan.</p><textarea class="inp" rows="8" readonly id="bkT">${esc(t)}</textarea><div class="acts"><button class="btn pri" data-a="mclose">Tutup</button></div>`,d=>{$('#bkT',d).select()})});return}
+  if(a==='bk-paste')return modal(`<h3>Pulihkan dari teks</h3><p style="color:var(--dim);margin:0">Tempel teks cadangan. Data sekarang akan diganti.</p><textarea class="inp" rows="8" id="bkI" placeholder="tempel di sini"></textarea><div class="acts"><button class="btn" data-a="mclose">Batal</button><button class="btn pri" data-a="bk-go">Pulihkan</button></div>`);
+  if(a==='bk-go'){try{const d=JSON.parse($('#bkI').value);if(!d.songs||!d.services)throw 0;DB=d;DB.set=Object.assign({fs:100,lh:118,cue:'#ff6a1a',idx:true,next:true,tap:true,dots:true},DB.set||{});saveNow();closeModal();toast('Data dipulihkan');return render()}catch(e){return toast('Teks cadangan tidak valid')}}
+  if(a==='bk-reset'){if(confirm('Ganti SEMUA data dengan contoh? Tidak bisa dibatalkan.')){DB=seed();saveNow();go('#/ibadah');render()}return}
+  if(a==='mclose')return closeModal();
+});
+document.addEventListener('input',e=>{
+  const t=e.target,f=t.dataset.in;
+  if(t.dataset.set){DB.set[t.dataset.set]=+t.value;const v=$('#v-'+t.dataset.set);if(v)v.textContent=t.value+'%';save();return}
+  if(!f)return;
+  const r=route();const i=+t.dataset.i;
+  if(f==='songq'){viewSongs.q=t.value;const pos=t.selectionStart;render();const n=$('[data-in="songq"]');n.focus();n.setSelectionRange(pos,pos);return}
+  if(r.p==='ibadah'&&r.a){const v=svc(r.a);if(!v)return;
+    if(f==='svcname')v.name=t.value;else if(f==='svcdate')v.date=t.value;
+    else if(f==='slot'){const it=v.items.find(x=>x.id===t.dataset.id);if(it)it.slot=t.value}
+    save();return}
+  const c=ctxEdit(r);if(!c)return;
+  if(f==='title'){c.obj.title=t.value;save();return}
+  const s=c.obj.slides[i];if(!s)return;
+  if(f==='text'){s.text=t.value;autosize(t)}else if(f==='label'){s.label=t.value}else if(f==='cue'){s.cue=t.value}else if(f==='next'){s.next=t.value}
+  save();
+});
+document.addEventListener('change',e=>{
+  const t=e.target;if(t.dataset.tog){DB.set[t.dataset.tog]=t.checked;save()}
+  if(t.dataset.in==='label'){render()}
+});
+function pickSong(v){
+  const draw=(q)=>{const l=DB.songs.filter(s=>s.title.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.title.localeCompare(b.title));return (q.trim()?`<div class="row" data-a="pk-new" style="border-color:var(--acc)"><div class="mid"><div class="ttl" style="color:var(--acc)">+ Lagu baru: ${esc(q.trim())}</div></div></div>`:'')+l.map(s=>`<div class="row" data-a="pk" data-id="${s.id}"><div class="mid"><div class="ttl">${esc(s.title)}</div><div class="m" style="color:var(--dim);font-size:13px">${s.slides.length} slide</div></div></div>`).join('')||(q.trim()?'':'<div class="empty">Belum ada lagu di library. Ketik judul untuk membuat yang baru.</div>')};
+  modal(`<h3>Tambah lagu ke ibadah</h3><input class="inp" id="pkq" placeholder="Cari judul, atau ketik judul lagu baru"><div class="pick" id="pkl">${draw('')}</div>`,d=>{
+    const q=$('#pkq',d),l=$('#pkl',d);q.focus();
+    q.oninput=()=>{l.innerHTML=draw(q.value)};
+    l.onclick=e=>{
+      const r=e.target.closest('[data-a]');if(!r)return;e.stopPropagation();
+      if(r.dataset.a==='pk'){const s=song(r.dataset.id);v.items.push({id:uid(),type:'song',slot:'',songId:s.id,title:s.title,slides:cloneSlides(s.slides)});save();closeModal();render()}
+      else{const s={id:uid(),title:q.value.trim(),slides:[]};DB.songs.push(s);const it={id:uid(),type:'song',slot:'',songId:s.id,title:s.title,slides:[]};v.items.push(it);save();closeModal();go('#/item/'+v.id+'/'+it.id);setTimeout(openPaste,80)}
+    };
+  });
+}
+function openPaste(){
+  const c=curCtx();if(!c)return;
+  modal(`<h3>Tempel lirik</h3><p style="color:var(--dim);margin:0;line-height:1.45">Tempel seluruh lirik. Baris kosong memisahkan bagian. Judul bagian seperti [Verse 1], Chorus, Reff, Bridge dikenali otomatis.</p>
+  <textarea class="inp" id="pasteT" rows="9" placeholder="Tempel lirik di sini"></textarea>
+  <div class="lbl">Baris per slide <select id="pasteN">${[2,3,4,5,6,8].map(n=>`<option ${n===4?'selected':''}>${n}</option>`).join('')}</select>
+  ${c.obj.slides.length?`<select id="pasteM"><option value="add">Tambah di akhir</option><option value="rep">Ganti semua slide</option></select>`:''}</div>
+  <div class="acts"><button class="btn" data-a="mclose">Batal</button><button class="btn pri" id="pasteGo">Bagi jadi slide</button></div>`,d=>{
+    $('#pasteT',d).focus();
+    $('#pasteGo',d).onclick=()=>{
+      const txt=$('#pasteT',d).value;if(!txt.trim())return toast('Lirik masih kosong');
+      const out=parseLyrics(txt,+$('#pasteN',d).value);
+      const m=$('#pasteM',d);
+      if(m&&m.value==='rep')c.obj.slides=out;else c.obj.slides.push(...out);
+      save();closeModal();render();toast(out.length+' slide dibuat');
+    };
+  });
+}
+
+/* ================= PERFORM ================= */
+const PL={list:[],items:[],i:0,svc:null,key:'',on:false};
+const pEl={play:$('#play'),title:$('#pTitle'),idx:$('#pIdx'),text:$('#pText'),cue:$('#pCue'),L:$('#pL'),R:$('#pR'),main:$('#pMain'),grp:$('#pGrp'),dots:$('#pDots'),drawer:$('#drawer')};
+let wake=null;
+async function keepAwake(){try{if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PL.on)keepAwake()});
+function startPlayFromRoute(r){
+  const src=r.a||'';let items=null,sv=null;
+  if(src.startsWith('song:')){const s=song(src.slice(5));if(s)items=[{slot:'',title:s.title,slides:s.slides}]}
+  else if(src.startsWith('item:')){const [sid,iid]=src.slice(5).split(':');const v=svc(sid),it=v&&v.items.find(x=>x.id===iid);if(it)items=[it]}
+  else{sv=svc(src);if(sv)items=sv.items}
+  if(!items||!items.some(x=>x.slides.length)){toast('Belum ada slide untuk ditampilkan');history.replaceState(null,'','#/ibadah');return render()}
+  const key=src;
+  if(!PL.on||PL.key!==key){
+    PL.items=items;PL.svc=sv;PL.key=key;PL.list=flatten(items);
+    let k=PL.list.findIndex(f=>f.ii===+r.b&&f.si===+(r.c||0));
+    if(k<0){k=0}
+    PL.i=k;
+  }
+  PL.on=true;pEl.play.hidden=false;$('#app').style.visibility='hidden';
+  keepAwake();showSlide();
+}
+function stopPlay(){
+  if(!PL.on)return;
+  if(PL.svc&&PL.list[PL.i])PL.svc.pos=[PL.list[PL.i].ii,PL.list[PL.i].si];
+  save();PL.on=false;PL.key='';pEl.play.hidden=true;pEl.drawer.hidden=true;$('#app').style.visibility='';
+  try{if(wake){wake.release();wake=null}}catch(e){}
+}
+function fitSlide(){
+  const f=PL.list[PL.i];if(!f)return;
+  const main=pEl.main,maxH=main.clientHeight-8,maxW=main.clientWidth-2*parseFloat(getComputedStyle(main).paddingLeft)-8,vh=innerHeight,scale=DB.set.fs/100;
+  pEl.text.style.lineHeight=(DB.set.lh/100).toFixed(2);
+  const fits=px=>{pEl.text.style.fontSize=px+'px';pEl.cue.style.fontSize=Math.max(vh*.04,Math.min(vh*.075,px*.42))+'px';return pEl.grp.offsetHeight<=maxH&&pEl.grp.offsetWidth<=maxW+1};
+  const search=()=>{let lo=14,hi=Math.max(24,vh*.15*scale);if(fits(hi))return hi;for(let k=0;k<12;k++){const mid=(lo+hi)/2;if(fits(mid))lo=mid;else hi=mid}return lo};
+  pEl.text.style.whiteSpace='pre-line';pEl.grp.style.maxWidth='100%';const wrapPx=search();
+  pEl.text.style.whiteSpace='pre';pEl.grp.style.maxWidth='none';const flatPx=search();
+  if(flatPx>=wrapPx*.55){fits(flatPx)}else{pEl.text.style.whiteSpace='pre-line';pEl.grp.style.maxWidth='100%';fits(wrapPx)}
+}
+function showSlide(){
+  const f=PL.list[PL.i];if(!f)return;
+  pEl.play.style.setProperty('--cue',DB.set.cue);
+  pEl.title.textContent=itemTitle(f.it,f.ii);
+  pEl.idx.textContent=f.no;pEl.idx.style.display=DB.set.idx?'':'none';
+  pEl.text.textContent=f.sl.text;
+  pEl.cue.textContent=f.sl.cue||'';pEl.cue.style.display=f.sl.cue?'':'none';
+  pEl.L.textContent=DB.set.next?f.sl.label:'';pEl.R.textContent=DB.set.next?f.next:'';
+  pEl.dots.style.display=DB.set.dots?'':'none';
+  if(DB.set.dots)pEl.dots.innerHTML=PL.list.map((_,k)=>`<i class="${k<=PL.i?'on':''}"></i>`).join('');
+  fitSlide();
+  const h='#/play/'+PL.key+'/'+f.ii+'/'+f.si;
+  if(location.hash!==h)history.replaceState(history.state,'',h);
+  if(PL.svc){PL.svc.pos=[f.ii,f.si]}
+  if(!pEl.drawer.hidden)drawDrawer();
+}
+function step(d){
+  const n=PL.i+d;if(n<0||n>=PL.list.length){return}
+  PL.i=n;showSlide();
+}
+function exitPlay(){
+  if(history.length>1&&history.state===null||history.length>1){history.back();setTimeout(()=>{if(PL.on)fallbackExit()},250)}else fallbackExit();
+}
+function fallbackExit(){
+  if(PL.svc)go('#/ibadah/'+PL.svc.id);
+  else if(PL.key.startsWith('song:'))go('#/lagu/'+PL.key.slice(5));
+  else if(PL.key.startsWith('item:')){const [a,b]=PL.key.slice(5).split(':');go('#/item/'+a+'/'+b)}
+  else go('#/ibadah');
+}
+function drawDrawer(){
+  const d=pEl.drawer,f=PL.list[PL.i];
+  d.innerHTML=`<div style="display:flex;gap:8px"><button class="btn" id="dClose" style="flex:1">Tutup menu</button><button class="btn red" id="dExit">Keluar</button></div>
+  <div class="di">Ukuran lirik</div><div class="ds"><button id="dFm">A&minus;</button><button id="dFp">A+</button></div>
+  <div class="di">Catatan oranye slide ini</div><input class="inp" id="dCue" value="${esc(f.sl.cue)}" placeholder="catatan WL">
+  <div class="di">Lompat ke</div>
+  <div class="dl">${PL.items.map((it,ii)=>`<div><div style="font-weight:700;margin:6px 0 6px">${esc(itemTitle(it,ii))}</div><div class="ds">${it.slides.map((s,si)=>{const k=PL.list.findIndex(x=>x.ii===ii&&x.si===si);return `<button data-k="${k}" class="${k<=PL.i&&k===PL.i?'cur ':''}${k<PL.i?'on':''}">${si+1}</button>`}).join('')}</div></div>`).join('')}</div>`;
+  $('#dClose',d).onclick=()=>{d.hidden=true};
+  $('#dExit',d).onclick=exitPlay;
+  $('#dFm',d).onclick=()=>{DB.set.fs=Math.max(60,DB.set.fs-5);save();fitSlide()};
+  $('#dFp',d).onclick=()=>{DB.set.fs=Math.min(140,DB.set.fs+5);save();fitSlide()};
+  $('#dCue',d).oninput=e=>{f.sl.cue=e.target.value;save();pEl.cue.textContent=f.sl.cue;pEl.cue.style.display=f.sl.cue?'':'none';fitSlide()};
+  $$('[data-k]',d).forEach(b=>b.onclick=()=>{PL.i=+b.dataset.k;d.hidden=true;showSlide()});
+}
+$('#pMenu').addEventListener('click',e=>{e.stopPropagation();pEl.drawer.hidden=!pEl.drawer.hidden;if(!pEl.drawer.hidden)drawDrawer()});
+let tx=0,ty=0,tt=0,tdown=false;
+pEl.play.addEventListener('pointerdown',e=>{if(e.target.closest('#drawer,#pMenu'))return;tdown=true;tx=e.clientX;ty=e.clientY;tt=Date.now()});
+pEl.play.addEventListener('pointerup',e=>{
+  if(!tdown)return;tdown=false;
+  if(!pEl.drawer.hidden){pEl.drawer.hidden=true;return}
+  const dx=e.clientX-tx,dy=e.clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.3){step(dx<0?1:-1);return}
+  if(Math.abs(dx)<20&&Math.abs(dy)<20&&DB.set.tap){step(e.clientX<innerWidth*.3?-1:1)}
+});
+pEl.play.addEventListener('pointercancel',()=>{tdown=false});
+document.addEventListener('keydown',e=>{
+  if(!PL.on)return;
+  if(e.target.closest&&e.target.closest('input,textarea'))return;
+  const k=e.key;
+  if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(k)){e.preventDefault();step(1)}
+  else if(['ArrowLeft','PageUp','Backspace','ArrowUp'].includes(k)){e.preventDefault();step(-1)}
+  else if(k==='Escape'){exitPlay()}
+});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(PL.on)fitSlide()},120)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(PL.on)fitSlide()});
+if(!location.hash)history.replaceState(null,'','#/ibadah');
+render();
+</script>
+</body>
+</html>

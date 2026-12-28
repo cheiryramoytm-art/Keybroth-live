@@ -1,0 +1,90 @@
+name: Build APK WL
+
+on:
+  push:
+    branches: [main]
+    paths: ['wl/**', '.github/workflows/apk-wl.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wl
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install
+        run: npm install
+
+      - name: Tambah platform Android
+        run: |
+          npx cap add android
+          cp overrides/MainActivity.java android/app/src/main/java/com/keybroth/wl/MainActivity.java
+          sed -i 's/<application/<application android:largeHeap="true"/' android/app/src/main/AndroidManifest.xml
+          cp overrides/styles.xml android/app/src/main/res/values/styles.xml
+          cp overrides/kb_colors.xml android/app/src/main/res/values/kb_colors.xml
+          cp overrides/kb_splash_empty.xml android/app/src/main/res/drawable/kb_splash_empty.xml
+          rm -f android/app/src/main/res/drawable*/splash.png
+          npx capacitor-assets generate --android
+          npx cap sync android
+
+      - name: Nomor versi (naik tiap build, supaya bisa menimpa APK lama)
+        run: |
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
+
+      - name: Tanda tangan tetap (supaya APK baru bisa menimpa yang lama)
+        run: |
+          cat >> android/app/build.gradle <<'EOF'
+
+          android {
+              signingConfigs {
+                  kb {
+                      storeFile file('../../overrides/debug.keystore')
+                      storeType 'pkcs12'
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                  }
+              }
+              buildTypes {
+                  debug {
+                      signingConfig signingConfigs.kb
+                  }
+              }
+          }
+          EOF
+
+      - name: Build APK
+        run: |
+          mkdir -p ~/.android
+          cp overrides/debug.keystore ~/.android/debug.keystore
+          cd android
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../KEYBROTH-WL-v${{ github.run_number }}.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KEYBROTH-WL-apk
+          path: wl/KEYBROTH-WL-v${{ github.run_number }}.apk
+
+      - name: Rilis (link unduh)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: wl-v${{ github.run_number }}
+          name: KEYBROTH WL v${{ github.run_number }}
+          files: wl/KEYBROTH-WL-v${{ github.run_number }}.apk
