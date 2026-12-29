@@ -3,7 +3,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['wl/**', '.github/workflows/apk-wl.yml']
+    paths-ignore: ['wl/**', '.github/workflows/apk-wl.yml', 'win/**', '.github/workflows/exe-win.yml']
   workflow_dispatch:
 
 permissions:

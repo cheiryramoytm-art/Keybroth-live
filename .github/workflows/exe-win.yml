@@ -1,0 +1,49 @@
+name: Build EXE Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ['win/**', '.github/workflows/exe-win.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: win
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Build installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm run dist
+          ls -la dist
+          cp dist/KEYBROTH-Live-Windows-Setup.exe KEYBROTH-Live-Windows-v${{ github.run_number }}.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KEYBROTH-Live-Windows-v${{ github.run_number }}
+          path: win/KEYBROTH-Live-Windows-v${{ github.run_number }}.exe
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create win-v${{ github.run_number }} KEYBROTH-Live-Windows-v${{ github.run_number }}.exe \
+            --title "KEYBROTH Live Windows v${{ github.run_number }}" \
+            --notes "Installer Windows (khusus Perform). Jalankan, ikuti langkahnya, lalu buka dari Start Menu atau shortcut Desktop." \
+            --latest=false
