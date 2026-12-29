@@ -114,7 +114,7 @@ input[type=number]::-webkit-inner-spin-button{display:none}
     <div class="grp">
       <label>BPM</label>
       <button id="bm" aria-label="Turun">&minus;</button>
-      <input id="bpm" type="number" min="30" max="300" step="0.1" value="100" aria-label="BPM">
+      <input id="bpm" type="number" min="30" max="300" step="0.01" value="100" aria-label="BPM">
       <button id="bp" aria-label="Naik">+</button>
       <button id="tap">Tap</button>
       <button id="detect">Deteksi BPM</button>
@@ -126,10 +126,10 @@ input[type=number]::-webkit-inner-spin-button{display:none}
   <div id="sub">
     <div class="grp"><label>Click</label><button id="clkOn">Nyala</button>
       <select id="clkSnd"><option value="klik">Click</option><option value="kayu">Wood</option><option value="hihat">Hi-hat</option></select></div>
-    <div class="grp"><label>Count-in</label><select id="cin"><option value="0">Off</option><option value="1">1 bar</option><option value="2">2 bar</option></select></div>
+    <div class="grp"><label>Count-in</label><select id="cin"><option value="0">Off</option><option value="1">1 bar</option><option value="2">2 bar</option><option value="3">3 bar</option><option value="4">4 bar</option><option value="6">6 bar</option><option value="8">8 bar</option></select></div>
     <div class="grp"><label>Birama</label><select id="bpb"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></div>
     <div class="sep"></div>
-    <div class="grp"><label>Beat 1</label><button id="orM">&minus;10</button><input id="orig" type="number" step="1" value="0" aria-label="Posisi beat 1 (ms)"><button id="orP">+10</button><small style="color:var(--mut)">ms</small><button id="orSet" title="Jeda tepat di beat 1 lalu tekan ini">Set di playhead</button></div>
+    <div class="grp"><label>Beat 1</label><button id="orM">&minus;10</button><input id="orig" type="number" step="1" value="0" aria-label="Posisi beat 1 (ms)"><button id="orP">+10</button><small style="color:var(--mut)">ms</small><button id="orSet" title="Jeda tepat di beat 1 lalu tekan ini">Set di playhead</button><button id="orZero" title="Beat 1 = awal file (cocok untuk hasil export FL Studio)">Awal file</button></div>
     <div class="sep"></div>
     <div id="bpmRes"></div>
   </div>
@@ -311,7 +311,7 @@ function clickSched(){
   for(let g=0;g<64;g++){
     const n=P.nextBeat,bt=cfg.origin+n*d,ct=P.t0+(bt-P.p0);
     if(ct>=lim2)break;
-    if(cfg.clickOn&&ct>=ctx.currentTime-.02)clickAt(ct,((n%cfg.bpb)+cfg.bpb)%cfg.bpb===0);
+    if((cfg.clickOn||bt<-1e-6)&&ct>=ctx.currentTime-.02)clickAt(ct,((n%cfg.bpb)+cfg.bpb)%cfg.bpb===0);
     P.nextBeat++;
   }
 }
@@ -325,7 +325,7 @@ async function play(){
   initAudio();
   try{await ctx.resume()}catch(e){}
   let p=P.pos;
-  if(cfg.countin>0&&cfg.clickOn&&p<=cfg.origin+.05)p=cfg.origin-cfg.countin*cfg.bpb*bd();
+  if(cfg.countin>0&&p<=cfg.origin+.05)p=cfg.origin-cfg.countin*cfg.bpb*bd();
   else if(p<0)p=0;
   const t0=ctx.currentTime+.08;
   P.p0=p;P.t0=t0;P.runs=[];
@@ -387,7 +387,7 @@ function ui(light){
   $('#playIc').setAttribute('d',P.playing?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5v14l11-7z');
   $('#clkOn').classList.toggle('on',!!cfg.clickOn);$('#clkOn').textContent=cfg.clickOn?'Nyala':'Mati';
   $('#monoBtn').classList.toggle('on',!!cfg.mono);$('#monoBtn').textContent=cfg.mono?'Mono: Nyala':'Mono';
-  $('#bpm').value=(+cfg.bpm).toFixed(1).replace(/\.0$/,'');
+  $('#bpm').value=String(+(+cfg.bpm).toFixed(2));
   $('#clkSnd').value=cfg.clickSnd;$('#cin').value=String(cfg.countin);$('#bpb').value=String(cfg.bpb);
   if(document.activeElement!==$('#orig'))$('#orig').value=Math.round(cfg.origin*1000);
   $$('.lane').forEach(l=>{const k=l.dataset.k;$$('[data-o]',l).forEach(b=>b.classList.toggle('on',cfg.out[k]===b.dataset.o))});
@@ -476,7 +476,7 @@ async function importFile(k,file,fromStore){
     if(!fromStore)await idbSet(k,{blob:file,name:file.name});
     laneMsg(k,'',false);laneName(k);
     drawAll();drawHeads();ui();
-    if(k==='seq'&&!fromStore)setTimeout(()=>detect(true),50);
+    if(k==='seq'&&!fromStore){cfg.origin=0;save();setTimeout(()=>detect(true),50)}
   }catch(e){
     console.error(e);
     T[k]=null;laneName(k);
@@ -551,8 +551,7 @@ function detectTempo(buf){
 }
 let DET=null;
 function setBpm(v,keepOrigin){
-  v=clamp(Math.round(v*10)/10,30,300);cfg.bpm=v;
-  if(DET&&!keepOrigin&&DET.phase)cfg.origin=DET.phase(v);
+  v=clamp(Math.round(v*100)/100,30,300);cfg.bpm=v;
   save();resync();ui();drawAll();
 }
 async function detect(auto){
@@ -584,6 +583,7 @@ function setOrigin(sec){cfg.origin=sec;save();resync();ui();drawAll()}
 $('#orM').onclick=()=>setOrigin(cfg.origin-.01);
 $('#orP').onclick=()=>setOrigin(cfg.origin+.01);
 $('#orig').onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v))setOrigin(v/1000)};
+$('#orZero').onclick=()=>setOrigin(0);
 $('#orSet').onclick=()=>setOrigin(Math.max(0,posNow()));
 $('#clkOn').onclick=()=>{cfg.clickOn=!cfg.clickOn;save();ui()};
 $('#clkSnd').onchange=e=>{cfg.clickSnd=e.target.value;save()};
