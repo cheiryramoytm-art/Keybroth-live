@@ -44,16 +44,21 @@ input[type=number]::-webkit-inner-spin-button{display:none}
 .sep{width:1px;height:22px;background:var(--line)}
 
 /* ---- track ---- */
-#lanes{display:flex;flex-direction:column;gap:8px;padding:10px 14px;min-height:0}
-.lane{display:grid;grid-template-columns:178px 1fr;gap:0;flex:1;min-height:96px;background:var(--p1);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#lanes{display:flex;flex-direction:column;gap:8px;padding:10px 14px;min-height:0;overflow-y:auto}
+@media (max-height:720px){#foot{height:205px}.st{padding:6px}}
+.lane{display:grid;grid-template-columns:178px 1fr;gap:0;flex:1;min-height:146px;background:var(--p1);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .lane.drag{border-color:var(--acc)}
-.lh{padding:10px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0}
+.lh{padding:8px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:5px;min-width:0;overflow:hidden}
 .lh .nm{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .lh .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .lh .fn{color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lh .row{display:flex;gap:5px}
 .lh .row button{flex:1;padding:5px 0}
 .lh .imp{display:flex;gap:5px}
+.nud{display:flex;align-items:center;gap:4px}
+.nud button{padding:4px 0;width:38px;font-size:11px}
+.nud input{width:54px;padding:4px 2px;font-size:12px}
+.nud small{color:var(--mut)}
 .lh .imp button{flex:1}
 .lh .imp .x{flex:none;width:34px}
 .lw{position:relative;min-width:0;background:#0e0e11;cursor:pointer}
@@ -139,6 +144,7 @@ input[type=number]::-webkit-inner-spin-button{display:none}
         <div class="nm"><span class="dot" style="background:var(--cue)"></span>Cue</div>
         <div class="fn" data-fn>Belum ada file</div>
         <div class="row" data-out><button data-o="L">L</button><button data-o="R">R</button><button data-o="st">L+R</button></div>
+        <div class="nud" title="Geser posisi audio (ms). Plus = audio lebih lambat, minus = lebih awal. Shift+klik = 1 ms"><button data-nm>&minus;10</button><input type="number" data-nv step="1" value="0" aria-label="Geser audio (ms)"><button data-np>+10</button><small>ms</small></div>
         <div class="imp"><button data-imp>Import</button><button class="x" data-clr title="Kosongkan">&#10005;</button></div>
       </div>
       <div class="lw empty" data-lw><canvas></canvas><div class="ph"></div><div class="em"><div><b>Seret file audio ke sini</b>atau tekan Import</div></div></div>
@@ -148,6 +154,7 @@ input[type=number]::-webkit-inner-spin-button{display:none}
         <div class="nm"><span class="dot" style="background:var(--seq)"></span>Sequencer</div>
         <div class="fn" data-fn>Belum ada file</div>
         <div class="row" data-out><button data-o="L">L</button><button data-o="R">R</button><button data-o="st">L+R</button></div>
+        <div class="nud" title="Geser posisi audio (ms). Plus = audio lebih lambat, minus = lebih awal. Shift+klik = 1 ms"><button data-nm>&minus;10</button><input type="number" data-nv step="1" value="0" aria-label="Geser audio (ms)"><button data-np>+10</button><small>ms</small></div>
         <div class="imp"><button data-imp>Import</button><button class="x" data-clr title="Kosongkan">&#10005;</button></div>
       </div>
       <div class="lw empty" data-lw><canvas></canvas><div class="ph"></div><div class="em"><div><b>Seret file audio ke sini</b>atau tekan Import</div></div></div>
@@ -177,7 +184,7 @@ const PADN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 
 /* ---------- pengaturan (disimpan otomatis) ---------- */
 const cfg={bpm:100,bpb:4,origin:0,countin:1,clickOn:true,clickSnd:'klik',mono:false,sinkId:'',padFade:1.5,
-  out:{cue:'L',seq:'R',click:'L',pad:'R'},
+  out:{cue:'L',seq:'R',click:'L',pad:'R'},off:{cue:0,seq:0},
   vol:{cue:.909,seq:.909,click:.75,pad:.8,master:.909},
   mute:{},solo:{}};
 try{const j=JSON.parse(localStorage.getItem('kbwin-cfg')||'{}');for(const k in j){if(j[k]&&typeof j[k]==='object'&&!Array.isArray(j[k]))Object.assign(cfg[k]=cfg[k]||{},j[k]);else cfg[k]=j[k]}}catch(e){}
@@ -316,7 +323,9 @@ function clickSched(){
   }
 }
 const posNow=()=>P.playing?P.p0+(ctx.currentTime-P.t0):P.pos;
-const maxDur=()=>Math.max(T.cue?T.cue.dur:0,T.seq?T.seq.dur:0);
+const offS=k=>((cfg.off&&cfg.off[k])||0)/1000;
+const endOf=k=>T[k]?T[k].dur+Math.max(0,offS(k)):0;
+const maxDur=()=>Math.max(endOf('cue'),endOf('seq'));
 function resync(){if(P.playing)P.nextBeat=Math.ceil((posNow()+.05-cfg.origin)/bd())}
 
 /* ---------- transport ---------- */
@@ -331,10 +340,11 @@ async function play(){
   P.p0=p;P.t0=t0;P.runs=[];
   for(const k of ['cue','seq']){
     const t=T[k];if(!t)continue;
-    const off=Math.max(0,p);if(off>=t.buf.duration)continue;
+    const bp=p-offS(k);                       // posisi di dalam file (sudah memperhitungkan geseran)
+    if(bp>=t.buf.duration)continue;
     const src=ctx.createBufferSource();src.buffer=t.buf;
     const rg=ctx.createGain();src.connect(rg);rg.connect(S[k].pre);
-    src.start(t0+Math.max(0,-p),off);
+    src.start(t0+Math.max(0,-bp),Math.max(0,bp));
     P.runs.push({src,rg});
   }
   P.ck=ctx.createGain();P.ck.connect(S.click.pre);
@@ -390,7 +400,7 @@ function ui(light){
   $('#bpm').value=String(+(+cfg.bpm).toFixed(2));
   $('#clkSnd').value=cfg.clickSnd;$('#cin').value=String(cfg.countin);$('#bpb').value=String(cfg.bpb);
   if(document.activeElement!==$('#orig'))$('#orig').value=Math.round(cfg.origin*1000);
-  $$('.lane').forEach(l=>{const k=l.dataset.k;$$('[data-o]',l).forEach(b=>b.classList.toggle('on',cfg.out[k]===b.dataset.o))});
+  $$('.lane').forEach(l=>{const k=l.dataset.k;$$('[data-o]',l).forEach(b=>b.classList.toggle('on',cfg.out[k]===b.dataset.o));const nv=$('[data-nv]',l);if(document.activeElement!==nv)nv.value=cfg.off[k]||0});
   mixUI();
 }
 
@@ -431,13 +441,14 @@ function drawLane(k){
   }
   const t=T[k];
   if(t&&md>0){
-    const w=Math.max(1,Math.round(t.dur/md*W)),B=t.peaks.length/2,mid=H/2,amp=H*.44;
+    const w=Math.max(1,Math.round(t.dur/md*W)),B=t.peaks.length/2,mid=H/2,amp=H*.44,x0=Math.round(offS(k)/md*W);
     g.fillStyle=COL[k];
     for(let x=0;x<w;x++){
+      const px=x0+x;if(px<0||px>W)continue;
       const b0=Math.floor(x/w*B),b1=Math.max(b0+1,Math.floor((x+1)/w*B));
       let mn=0,mx=0;for(let b=b0;b<b1&&b<B;b++){if(t.peaks[b*2]<mn)mn=t.peaks[b*2];if(t.peaks[b*2+1]>mx)mx=t.peaks[b*2+1]}
       const y1=mid-mx*amp,y2=mid-mn*amp;
-      g.fillRect(x,y1,1,Math.max(1,y2-y1));
+      g.fillRect(px,y1,1,Math.max(1,y2-y1));
     }
   }
 }
@@ -485,12 +496,19 @@ async function importFile(k,file,fromStore){
   }
 }
 async function clearTrack(k){if(P.playing)stop();T[k]=null;await idbSet(k,null);laneName(k);laneMsg(k,'<b>Seret file audio ke sini</b>atau tekan Import',true);drawAll();drawHeads()}
+function setOff(k,ms){
+  cfg.off[k]=clamp(Math.round(ms),-5000,5000);save();ui();drawAll();drawHeads();
+  if(P.playing){const p=posNow();pause();P.pos=Math.max(0,p);setTimeout(()=>play(),40)}
+}
 let impK=null;
 $$('.lane').forEach(l=>{
   const k=l.dataset.k,lw=$('[data-lw]',l);
   $('[data-imp]',l).onclick=()=>{impK=k;$('#file').value='';$('#file').click()};
   $('[data-clr]',l).onclick=()=>clearTrack(k);
   $$('[data-o]',l).forEach(b=>b.onclick=()=>{cfg.out[k]=b.dataset.o;save();routeStrip(k);ui()});
+  $('[data-nm]',l).onclick=e=>setOff(k,Math.round(cfg.off[k]-(e.shiftKey?1:10)));
+  $('[data-np]',l).onclick=e=>setOff(k,Math.round(cfg.off[k]+(e.shiftKey?1:10)));
+  $('[data-nv]',l).onchange=e=>{const v=parseFloat(e.target.value);setOff(k,isFinite(v)?v:0)};
   lw.addEventListener('pointerdown',e=>{
     if(!T[k])return;
     const r=lw.getBoundingClientRect();seek((e.clientX-r.left)/r.width*maxDur());
