@@ -212,7 +212,10 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 const S={};            // strip: cue seq click pad
 const T={cue:null,seq:null};   // {buf,name,peaks,dur}
 const P={playing:false,pos:0,p0:0,t0:0,runs:[],ck:null,timer:null,nextBeat:0,raf:0};
-let dsp=null;
+let dsp=null,msp=null;
+const SOFTCLIP=(()=>{const N=4097,c=new Float32Array(N),k=.85,C=.97;
+  for(let i=0;i<N;i++){const x=(i/(N-1)*2-1)*2,a=Math.abs(x);c[i]=a<=k?x:Math.sign(x)*(k+(C-k)*Math.tanh((a-k)/(C-k)))}
+  return c})();
 let ctx=null,busL,busR,anL,anR,anML,anMR,merger,stG,moG,master,lim,noiseBuf;
 
 function initAudio(){
@@ -230,9 +233,11 @@ function initAudio(){
   merger.connect(mG);mG.connect(mM,0,0);mG.connect(mM,0,1);mM.connect(moG);
   master=ctx.createGain();master.channelCount=2;master.channelCountMode='explicit';master.channelInterpretation='discrete';
   stG.connect(master);moG.connect(master);
-  lim=ctx.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;
-  master.connect(lim);
-  const msp=ctx.createChannelSplitter(2);master.connect(msp);
+  // pembatas puncak per kanal, tanpa memori (bukan compressor): satu kanal TIDAK bisa menekan kanal lain
+  lim=ctx.createChannelMerger(2);
+  {const sp0=ctx.createChannelSplitter(2);master.connect(sp0);
+   for(let ch=0;ch<2;ch++){const pg=ctx.createGain();pg.gain.value=.5;const ws=ctx.createWaveShaper();ws.curve=SOFTCLIP;ws.oversample='2x';sp0.connect(pg,ch);pg.connect(ws);ws.connect(lim,0,ch)}}
+  msp=ctx.createChannelSplitter(2);lim.connect(msp);
   anML=ctx.createAnalyser();anMR=ctx.createAnalyser();anML.fftSize=anMR.fftSize=512;msp.connect(anML,0);msp.connect(anMR,1);
   for(const k of ['cue','seq','click','pad'])S[k]=mkStrip(k);
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
@@ -269,6 +274,7 @@ function applyMono(now){      // dua jalur paralel di-crossfade: tanpa klik saat
   if(!ctx)return;
   const n=ctx.currentTime,m=!!cfg.mono,tc=now?.0001:.012;
   stG.gain.setTargetAtTime(m?0:1,n,tc);moG.gain.setTargetAtTime(m?1.41:0,n,tc);
+  if(!now){stG.gain.setValueAtTime(m?0:1,n+.3);moG.gain.setValueAtTime(m?1.41:0,n+.3)}
 }
 
 
@@ -277,6 +283,7 @@ const chMax=()=>{try{return ctx.destination.maxChannelCount||2}catch(e){return 2
 function applyDest(){
   if(!ctx)return;
   try{lim.disconnect()}catch(e){}
+  if(msp)try{lim.connect(msp)}catch(e){}
   if(dsp){dsp.forEach(n=>{try{n.disconnect()}catch(e){}});dsp=null}
   const d=ctx.destination,max=chMax();let pair=(cfg.pair===1&&max>=4)?1:0;
   try{
